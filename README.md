@@ -17,6 +17,8 @@ All text is in the HTML, so search engines, AI assistants and visitors without J
 
 Public repos with the topic `portfolio` are added every day, with details from their own `portfolio.json`. See [docs/ADDING-PROJECTS.md](docs/ADDING-PROJECTS.md).
 
+The purpose, design and writing rules are in [Claude/project-brief.md](Claude/project-brief.md).
+
 ## Run and test
 
 ```sh
