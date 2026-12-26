@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.0.0 (unreleased)
+
+### Changed
+
+- New design built around CRM and AI solutions: a messy opening that cleans up into a sentence, a map of solutions, skills and projects, and projects that open in place.
+- Ask Onboarding case study shortened and restyled. Setup commands and detailed documentation stay in the project's own repository.
+- Browser tests rewritten to drag, click, tap and type.
+- Content Security Policy no longer allows arbitrary inline scripts or styles.
+
+### Added
+
+- MetricConvene and Daraz Salesforce projects, self-hosted fonts and `llms.txt`.
+
+### Removed
+
+- Dark theme and the copy-email button.
+
 ## v1.0.0 — 2026-11-24
 
 ### Added
