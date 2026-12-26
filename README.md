@@ -1,36 +1,70 @@
 # Yunus Kalam: CRM and AI solutions
 
-Portfolio site. Plain HTML, CSS and JavaScript, with no framework, build step, tracking or outside requests.
+[![Update projects](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml/badge.svg)](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml)
 
-**Live site:** https://yunuskalam-ai.github.io/portfolio/
+**Live site:** https://yunuskalam-ai.github.io/portfolio/  
+**Version:** 2.1.0, 26 December 2026 ([changelog](CHANGELOG.md))
 
-## How it works
+An interactive portfolio that shows what I can solve for a team, and the projects that prove it. It is plain HTML, CSS and JavaScript, with no framework, packages, tracking or outside requests.
 
-1. **Opening:** 16 messy records clean up into one sentence as the visitor drags. Left alone, it cleans itself after three seconds.
-2. **Sentence:** changing the yellow words changes the answer, the map, the open project and the email.
-3. **Map:** lines join solutions, skills and projects.
-4. **Projects:** each opens in place.
+## What you can do on the site
 
-All text is in the HTML, so search engines, AI assistants and visitors without JavaScript get everything. Visitors who ask for reduced motion start on the clean sentence.
+1. **Clean up the mess.** Drag the slider and 16 messy CRM records become one clear sentence. Left alone, it cleans itself after three seconds.
+2. **Make the sentence yours.** Change the yellow words to match your CRM and your problem. The answer, map, open project and email change with them.
+3. **Follow the map.** Lines join solutions, skills and projects.
+4. **Open a project.** Each one opens in place, and longer stories have a case study.
 
-## Projects update themselves
+It works by mouse, touch and keyboard, from 320 px wide. All text is in the HTML, so search engines, AI assistants and visitors without JavaScript get everything. Visitors who prefer reduced motion start on the clean sentence.
 
-Public repos with the topic `portfolio` are added every day, with details from their own `portfolio.json`. See [docs/ADDING-PROJECTS.md](docs/ADDING-PROJECTS.md).
+## Screenshots
 
-The purpose, design and writing rules are in [Claude/project-brief.md](Claude/project-brief.md).
+| Before: 16 messy records | After: one clear sentence |
+| --- | --- |
+| ![Messy CRM records scattered above a slider](docs/screenshots/opening.webp) | ![The sentence “We run on Salesforce, but people don’t trust the data”, with an answer below it](docs/screenshots/sentence.webp) |
 
-## Run and test
+| Map of solutions, skills and projects | A project, opened in place |
+| --- | --- |
+| ![Lines joining “Assistants that show sources” to two skills and the Ask Onboarding project](docs/screenshots/map.webp) | ![Ask Onboarding, with its result, links and a screenshot](docs/screenshots/projects.webp) |
+
+**On a phone**
+
+![Three phone screens: the messy records, the clear sentence, and a tapped skill with its explanation](docs/screenshots/phone.webp)
+
+Taken from version 2.1.0. Retake them when the design changes.
+
+## Projects
+
+<!-- projects:start -->
+| Project | What it is | Result |
+| --- | --- | --- |
+| [Ask Onboarding](https://yunuskalam-ai.github.io/portfolio/ask-onboarding.html) | AI assistant with sources | 15 of 16 test questions answered correctly. All 4 unanswerable ones refused. |
+| [MetricConvene](https://yunuskalam-ai.github.io/metricconvene/demo/) | Marketing data in one model | The demo runs on sample data. Salesforce and HubSpot revenue is next. |
+| Daraz Salesforce | One CRM, five countries | Sales, Service and Marketing Cloud. |
+<!-- projects:end -->
+
+This list and the site update themselves. Every day, a GitHub Action finds my public repos with the topic `portfolio`, reads the `portfolio.json` in each, rebuilds the pages, tests them in Chrome and publishes any change. See [Adding and updating projects](docs/ADDING-PROJECTS.md).
+
+## Run it yourself
+
+You need Node 22 or later. The browser tests also need Chrome, Edge or Chromium. There is nothing to install.
 
 ```sh
-node scripts/build.mjs       # after editing content.json or src/index.html
+git clone https://github.com/yunuskalam-ai/portfolio.git
+cd portfolio
+node scripts/build.mjs       # build the pages
 python -m http.server 8000   # then open http://localhost:8000
-node scripts/e2e.mjs         # needs Node 22 and Chrome, Edge or Chromium
-node scripts/test-sync.mjs   # tests the GitHub update with pretend repos
 ```
 
-Set `CHROME_PATH` if the browser is not found.
+| Test | Checks |
+| --- | --- |
+| `node scripts/e2e.mjs` | The site in a real browser: dragging, clicking, typing, tapping, layout and links |
+| `node scripts/test-sync.mjs` | The daily update, against pretend GitHub repos |
 
-## Where to change things
+Set `CHROME_PATH` if the browser is not found. [TESTING.md](TESTING.md) lists what is and isn't covered.
+
+## Change something
+
+Read [the project brief](Claude/project-brief.md) first. It has the purpose, design and writing rules. [CLAUDE.md](CLAUDE.md) gives the same rules to Claude Code.
 
 | What | Where |
 | --- | --- |
@@ -41,15 +75,20 @@ Set `CHROME_PATH` if the browser is not found.
 | Colours, type, layout | `styles.css` |
 | Ask Onboarding case study | `ask-onboarding.html` |
 | Social preview | `assets/og-card.html`, saved as `og-image.png` at 1200 by 630 |
+| Daily update | `.github/workflows/update-projects.yml` and `scripts/sync.mjs` |
 
-Do not edit `index.html`, `synced.json`, `sitemap.xml`, `llms.txt`, `CHECKSUMS.txt` or `images/github/` by hand. They are generated.
+Generated, so do not edit by hand: `index.html`, `synced.json`, `sitemap.xml`, `llms.txt`, `CHECKSUMS.txt`, `images/github/`, and the project list above.
 
 The inline script in `src/index.html` is allowed by a hash in the page's Content Security Policy. If you edit it, update the hash; the tests fail if it is wrong.
 
 ## Deployment
 
-GitHub Pages serves the root of `main`. To move to a custom domain, replace `https://yunuskalam-ai.github.io/portfolio/` in `content.json`, `src/index.html`, `ask-onboarding.html` and `robots.txt`, change `/portfolio/` to `/` in `404.html`, then run the build.
+GitHub Pages serves the root of `main`, so a push to `main` goes live. To move to a custom domain, replace `https://yunuskalam-ai.github.io/portfolio/` in `content.json`, `src/index.html`, `ask-onboarding.html`, `robots.txt` and this file, change `/portfolio/` to `/` in `404.html`, then run the build.
+
+## Contact
+
+[yunuskalam@gmail.com](mailto:yunuskalam@gmail.com) · [LinkedIn](https://www.linkedin.com/in/yunuskalam/) · [Report a security problem](SECURITY.md)
 
 ## License
 
-MIT, see `LICENSE`. The fonts in `fonts/` are under the SIL Open Font License, included beside them.
+MIT, see [LICENSE](LICENSE). The fonts in `fonts/` are under the SIL Open Font License, included beside them.

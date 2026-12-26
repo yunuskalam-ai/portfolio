@@ -55,7 +55,7 @@ Public repos with the topic `portfolio` are added every day, using the `portfoli
 | `styles.css`, `script.js` | Look and behaviour |
 | `ask-onboarding.html` | That case study |
 
-Generated, so never edit by hand: `index.html`, `synced.json`, `sitemap.xml`, `llms.txt`, `CHECKSUMS.txt`, `images/github/` and any page marked "Built by scripts/build.mjs".
+Generated, so never edit by hand: `index.html`, `synced.json`, `sitemap.xml`, `llms.txt`, `CHECKSUMS.txt`, `images/github/`, the project list in `README.md`, and any page marked "Built by scripts/build.mjs".
 
 ## Technical rules
 

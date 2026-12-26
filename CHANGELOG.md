@@ -1,10 +1,13 @@
 # Changelog
 
-## v2.1.0 (unreleased)
+## v2.1.0 — 2026-12-26
 
 ### Added
 
 - Projects are read from GitHub every day, tested and published. Site text moved to `content.json`.
+- Case study pages can come from a project's own `portfolio.json`.
+- Project brief and `CLAUDE.md`, with the design and writing rules.
+- README rewritten, with screenshots and a project list that updates itself.
 
 ## v2.0.0 — 2026-12-26
 

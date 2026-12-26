@@ -236,6 +236,17 @@ ${projects.map((p) => `- ${link(p)}: ${p.summary}${p.result ? ' ' + p.result : '
 - [GitHub](https://github.com/yunuskalam-ai)
 `);
 
+// The project list in README.md, between its two markers.
+const cell = (s) => String(s).replace(/[|\[\]<>\\]/g, '\\$&').replace(/\s+/g, ' ');
+const table = ['| Project | What it is | Result |', '| --- | --- | --- |', ...projects.map((p) => {
+  const l = p.links?.[0]?.url;
+  return `| ${l ? `[${cell(p.name)}](${new URL(l, U).href})` : cell(p.name)} | ${cell(p.kind)} | ${cell(p.result || '')} |`;
+})].join('\n');
+const [start, end] = ['<!-- projects:start -->', '<!-- projects:end -->'];
+const readme = read('README.md');
+if (!readme.includes(start) || !readme.includes(end)) throw new Error('README.md has lost its project list markers');
+writeFileSync(at('README.md'), readme.slice(0, readme.indexOf(start) + start.length) + '\n' + table + '\n' + readme.slice(readme.indexOf(end)));
+
 const files = (dir) => readdirSync(at(dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name).split(path.sep).join('/')]));
 const listed = [...readdirSync(root, { withFileTypes: true }).filter((e) => e.isFile() && !e.name.startsWith('.') && !/\.md$|^LICENSE$|^CHECKSUMS\.txt$|\.log$/.test(e.name)).map((e) => e.name), ...['assets', 'fonts', 'images', 'scripts', 'src'].filter((d) => existsSync(at(d))).flatMap(files)].sort();
 writeFileSync(at('CHECKSUMS.txt'), listed.map((f) => `${createHash('sha256').update(readFileSync(at(f))).digest('hex')}  ${f}\n`).join(''));
