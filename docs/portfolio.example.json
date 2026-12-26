@@ -1,0 +1,22 @@
+{
+  "name": "Lead Router",
+  "kind": "Lead scoring for sales teams",
+  "summary": "Scores new leads and sends each one to the right person, with the reason shown.",
+  "result": "One measured result, or what the demo covers.",
+  "image": "docs/screenshot.png",
+  "imageAlt": "What the screenshot shows, in one sentence",
+  "demo": "https://example.com/demo",
+  "skills": ["Data quality", "HubSpot"],
+  "solution": "A CRM people believe",
+  "caseStudy": {
+    "sections": [
+      { "heading": "The problem", "text": ["One or two short paragraphs."] },
+      { "heading": "How it works", "steps": ["First step.", "Second step.", "Third step."] },
+      { "heading": "What I’d change next", "text": ["An honest limitation."] }
+    ],
+    "results": [
+      { "value": "15 of 16", "label": "test questions answered correctly" }
+    ],
+    "resultsNote": "How it was measured."
+  }
+}

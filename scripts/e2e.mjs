@@ -1,13 +1,18 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = process.env.SITE_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const load = async (file) => JSON.parse(await readFile(path.join(root, file), 'utf8'));
+const content = await load('content.json');
+const synced = await load('synced.json');
+const projects = [...synced.projects, ...content.projects.map((p) => ({ ...p, ...(synced.overrides[p.repo] || {}) }))];
+const pages = (await readdir(root)).filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => '/' + f);
 const browserCandidates = [
   process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -240,7 +245,7 @@ try {
   await motion('reduce');
   for (const { width, height, label } of viewports) {
     await setViewport(width, height);
-    for (const page of ['/', '/ask-onboarding.html', '/404.html']) {
+    for (const page of ['/', ...pages]) {
       await navigate(page);
       const extra = await overflow();
       const h1 = await evaluate("document.querySelectorAll('h1').length");
@@ -251,14 +256,14 @@ try {
       const bad = [];
       const off = (what, el) => { const r = el.getBoundingClientRect(); if (r.left < -0.5 || r.right > innerWidth + 0.5) bad.push(what + ' ' + Math.round(r.left) + '-' + Math.round(r.right)); };
       const [tool, pain] = document.querySelectorAll('.slot');
-      for (let t = 0; t < 4; t++) for (let p = 0; p < 5; p++) {
+      for (let t = 0; t < ${content.tools.length}; t++) for (let p = 0; p < ${content.solutions.length}; p++) {
         tool.querySelectorAll('.opt')[t].click(); pain.querySelectorAll('.opt')[p].click();
         for (const slot of [tool, pain]) { off('word ' + t + p, slot.querySelector('.word')); slot.querySelector('.word').click(); off('menu ' + t + p, slot.querySelector('.menu')); slot.querySelector('.word').click(); }
         if (document.documentElement.scrollWidth > innerWidth) bad.push('page ' + t + p);
       }
       return bad;
     })()`);
-    record(`All 20 sentences and their menus fit ${width}px`, spill.length === 0, spill.join('; '));
+    record(`Every sentence and its menus fit ${width}px`, spill.length === 0, spill.join('; '));
   }
 
   // Reduced motion starts clean.
@@ -299,28 +304,33 @@ try {
     letter: ${$('.letter')}.textContent, mail: decodeURIComponent(${$('#send')}.href),
     fact: ${$('.fact.on strong')}.textContent, open: [...document.querySelectorAll('.menu')].filter((m) => !m.hidden).length
   })`);
+  const [tool, solution] = [content.tools[2], content.solutions[3]];
+  const inEmail = `${tool.inEmail || tool.name}, but ${solution.problem}`;
   record('Changing the yellow words updates the answer, map and email',
-    said.sentence === 'both of them | nobody can find answers.' && said.answer === 'Assistants that show sources' && said.fact === said.answer &&
-    /one owner/.test(said.note) && /both Salesforce and HubSpot, but nobody can find answers\. Can we talk/.test(said.letter) &&
-    said.mail.includes('both Salesforce and HubSpot, but nobody can find answers') && said.open === 0, JSON.stringify(said));
-  record('The matching project opens', (await openProjects()) === 'ask-onboarding', await openProjects());
+    said.sentence === `${tool.name} | ${solution.problem}.` && said.answer === solution.title && said.fact === said.answer &&
+    said.note === tool.note && said.letter.includes(inEmail + '. Can we talk') &&
+    said.mail.includes(inEmail) && said.open === 0, JSON.stringify(said));
+  const proof = (n) => evaluate(`document.querySelectorAll('.answer')[${n}].dataset.proof`);
+  record('The matching project opens', (await openProjects()) === (await proof(3)), await openProjects());
   await click('[data-slot=tool] .word');
   await key('Escape', 27);
   record('Escape closes a menu and keeps focus', await evaluate(`${$('[data-slot=tool] .menu')}.hidden && document.activeElement === ${$('[data-slot=tool] .word')}`));
   await key('Enter', 13, { text: '\r' });
   await key('Tab', 9);
   await key('Enter', 13, { text: '\r' });
-  record('The sentence can be changed from the keyboard', (await text('[data-slot=tool] .word')) === 'Salesforce', await text('[data-slot=tool] .word'));
+  record('The sentence can be changed from the keyboard', (await text('[data-slot=tool] .word')) === content.tools[0].name, await text('[data-slot=tool] .word'));
 
   // Map.
   const node = await centre('.col-b li:nth-child(4) .node');
   await mouse('mouseMoved', node.x, node.y, { button: 'none' });
   await settle();
   const hovered = await evaluate(`({ fact: ${$('.fact.on strong')}.textContent, lit: [...document.querySelectorAll('.node.lit')].map((n) => n.textContent) })`);
-  record('Pointing at a skill lights what it connects to', hovered.fact === 'Data quality' && hovered.lit.join() === 'A CRM people believe,Data quality,MetricConvene', JSON.stringify(hovered));
+  const aimed = content.skills[3].name;
+  const joined = [...content.solutions.filter((s) => s.skills.includes(aimed)).map((s) => s.title), aimed, ...projects.filter((p) => p.skills?.includes(aimed)).map((p) => p.name)];
+  record('Pointing at a skill lights what it connects to', hovered.fact === aimed && hovered.lit.join() === joined.join(), JSON.stringify(hovered));
   await click('.col-a li:nth-child(2) .node');
   record('Clicking a solution rewrites the sentence and opens its project',
-    (await text('[data-slot=pain] .word')) === 'it doesn’t match how we sell.' && (await openProjects()) === 'daraz-salesforce', await openProjects());
+    (await text('[data-slot=pain] .word')) === content.solutions[1].problem + '.' && (await openProjects()) === (await proof(1)), await openProjects());
   const loose = await evaluate(`(() => {
     const bad = [];
     for (const [c, next] of [['a', 'b'], ['b', 'c']]) {
@@ -334,10 +344,12 @@ try {
   record('Every line meets the words it joins', loose.length === 0, loose.join('; '));
 
   // Projects.
-  await click('#metricconvene .row');
+  const other = projects.find((p) => p.id !== projects.at(-1).id && p.id !== 'daraz-salesforce').id;
+  await evaluate("document.querySelectorAll('.row[aria-expanded=true]').forEach((r) => r.click())");
+  await click(`#${other} .row`);
   const second = await openProjects();
-  await click('#metricconvene .row');
-  record('Projects open one at a time and close again', second === 'metricconvene' && (await openProjects()) === '', second);
+  await click(`#${other} .row`);
+  record('Projects open one at a time and close again', second === other && (await openProjects()) === '', second);
   await navigate('/ask-onboarding.html');
   await click('.case-end a');
   await waitFor(() => evaluate("location.hash === '#metricconvene' && window.siteReady === true"));
@@ -353,7 +365,7 @@ try {
   await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await settle(400);
   const tapped = await evaluate(`(() => { const r = ${$('.fact.on')}.getBoundingClientRect(); return { fact: ${$('.fact.on strong')}.textContent, seen: r.top >= 0 && r.bottom <= innerHeight }; })()`);
-  record('On a phone, tapping a skill shows its explanation on screen', tapped.fact === 'Retrieval (RAG)' && tapped.seen, JSON.stringify(tapped));
+  record('On a phone, tapping a skill shows its explanation on screen', tapped.fact === content.skills[6].name && tapped.seen, JSON.stringify(tapped));
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
 
   // Search engines and visitors without JavaScript get everything.
@@ -363,13 +375,13 @@ try {
   await settle(900);
   const plain = await evaluate(`(() => {
     const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-    return { answers: [...document.querySelectorAll('.answer')].filter(seen).length, facts: [...document.querySelectorAll('.fact')].filter(seen).length, projects: [...document.querySelectorAll('.project .body')].filter(seen).length, slider: seen(document.querySelector('#clean')) };
+    return { unseen: [...document.querySelectorAll('.answer, .fact, .project .body')].filter((e) => !seen(e)).length, projects: document.querySelectorAll('.project').length, slider: seen(document.querySelector('#clean')) };
   })()`);
   await cdp('Emulation.setScriptExecutionDisabled', { value: false });
-  record('Without JavaScript all content is visible', plain.answers === 5 && plain.facts === 16 && plain.projects === 3 && !plain.slider, JSON.stringify(plain));
+  record('Without JavaScript all content is visible', plain.unseen === 0 && plain.projects === projects.length && !plain.slider, JSON.stringify(plain));
 
   // Markup, links and metadata.
-  for (const page of ['/', '/ask-onboarding.html']) {
+  for (const page of ['/', ...pages.filter((p) => p !== '/404.html')]) {
     await navigate(page);
     const audit = await evaluate(`(() => {
       const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);

@@ -14,4 +14,6 @@ Last run: 2026-12-26, headless Google Chrome, **41 of 41 checks passed**.
 - link targets, names, image text, unique IDs, canonical links and JSON-LD
 - no console errors, blocked resources or outside requests
 
+`node scripts/test-sync.mjs` checks the GitHub update against pretend repos: new, updated, private, forked, broken and removed projects, plus GitHub being down. It then runs the browser checks on the result.
+
 Not covered: Firefox, Safari, real phones and screen readers.

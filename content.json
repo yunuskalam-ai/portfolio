@@ -1,0 +1,207 @@
+{
+  "owner": "yunuskalam-ai",
+  "site": "https://yunuskalam-ai.github.io/portfolio/",
+  "updated": "2026-12-26",
+  "tools": [
+    {
+      "name": "Salesforce",
+      "note": "Salesforce is where I’ve done most of my work, across Sales, Service and Marketing Cloud."
+    },
+    {
+      "name": "HubSpot",
+      "note": "I run HubSpot for lifecycle and marketing work, next to Salesforce."
+    },
+    {
+      "name": "both of them",
+      "inEmail": "both Salesforce and HubSpot",
+      "note": "Two systems need one owner for each field. I run Salesforce and HubSpot side by side."
+    },
+    {
+      "name": "spreadsheets",
+      "note": "A fair place to start. We’d get the process clear first and choose a CRM last."
+    }
+  ],
+  "solutions": [
+    {
+      "title": "A CRM people believe",
+      "problem": "people don’t trust the data",
+      "summary": "Clean records, clear rules, and a source for every number.",
+      "steps": [
+        "Find the duplicates, the gaps and the fields nobody uses.",
+        "Set rules that stop bad records getting in.",
+        "Show where each number comes from."
+      ],
+      "skills": [
+        "Salesforce",
+        "Data quality",
+        "Microsoft Fabric"
+      ],
+      "project": "metricconvene"
+    },
+    {
+      "title": "A process that fits how you sell",
+      "problem": "it doesn’t match how we sell",
+      "summary": "Stages, approvals and hand-offs built around your real deals.",
+      "steps": [
+        "Follow a few real deals from first call to signature.",
+        "Rebuild stages, approvals and hand-offs to match.",
+        "Remove what nobody uses."
+      ],
+      "skills": [
+        "Salesforce",
+        "HubSpot",
+        "Workflows"
+      ],
+      "project": "daraz-salesforce"
+    },
+    {
+      "title": "One view of the pipeline",
+      "problem": "leaders can’t see the pipeline",
+      "summary": "Sales and marketing figures joined in one dashboard.",
+      "steps": [
+        "Agree on one definition for each number.",
+        "Join the sales and marketing data.",
+        "Put it in one dashboard, with rules that flag trouble."
+      ],
+      "skills": [
+        "HubSpot",
+        "Microsoft Fabric",
+        "Power BI"
+      ],
+      "project": "metricconvene"
+    },
+    {
+      "title": "Assistants that show sources",
+      "problem": "nobody can find answers",
+      "summary": "Answers from your own documents, with the exact passage shown.",
+      "steps": [
+        "Gather the documents people already rely on.",
+        "Answer only from them, and show the passage.",
+        "Hand over to a person when it doesn’t know."
+      ],
+      "skills": [
+        "Retrieval (RAG)",
+        "AI evaluation"
+      ],
+      "project": "ask-onboarding"
+    },
+    {
+      "title": "AI that earns its place",
+      "problem": "our AI is still just a demo",
+      "summary": "One useful task, tested on your data before you rely on it.",
+      "steps": [
+        "Pick one task that costs your team real hours.",
+        "Test it on your own records and count the mistakes.",
+        "Keep it only if it beats the way you work now."
+      ],
+      "skills": [
+        "Workflows",
+        "AI evaluation"
+      ],
+      "project": "ask-onboarding"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Salesforce",
+      "text": "Sales, Service and Marketing Cloud, Apex and Omni-Channel. Certified Administrator and Platform App Builder."
+    },
+    {
+      "name": "HubSpot",
+      "text": "Lifecycle and marketing work, run next to Salesforce."
+    },
+    {
+      "name": "Workflows",
+      "text": "Approvals, routing and automation that match how a team works."
+    },
+    {
+      "name": "Data quality",
+      "text": "Finding duplicates and gaps, then stopping new ones."
+    },
+    {
+      "name": "Microsoft Fabric",
+      "text": "Sales and marketing data joined in one place."
+    },
+    {
+      "name": "Power BI",
+      "text": "Dashboards built on agreed definitions."
+    },
+    {
+      "name": "Retrieval (RAG)",
+      "text": "Assistants that answer from documents and cite them, built with Python and Postgres."
+    },
+    {
+      "name": "AI evaluation",
+      "text": "Testing an assistant on unseen questions before anyone relies on it."
+    }
+  ],
+  "projects": [
+    {
+      "id": "ask-onboarding",
+      "repo": "ask-onboarding",
+      "name": "Ask Onboarding",
+      "kind": "AI assistant with sources",
+      "summary": "Answers new employees’ questions from company documents and opens the exact passage. If it doesn’t know, it says so and drafts a help-desk ticket.",
+      "result": "15 of 16 test questions answered correctly. All 4 unanswerable ones refused.",
+      "skills": [
+        "Retrieval (RAG)",
+        "AI evaluation"
+      ],
+      "links": [
+        {
+          "label": "Read the case study",
+          "url": "ask-onboarding.html"
+        },
+        {
+          "label": "View code",
+          "url": "https://github.com/yunuskalam-ai/ask-onboarding"
+        }
+      ],
+      "image": "images/ask-onboarding.webp",
+      "imageAlt": "Ask Onboarding answering a question, with the source passage highlighted beside it",
+      "imageCrop": "wide"
+    },
+    {
+      "id": "metricconvene",
+      "repo": "metricconvene",
+      "name": "MetricConvene",
+      "kind": "Marketing data in one model",
+      "summary": "Brings Meta Ads, Google Ads and Google Analytics 4 together. Each recommendation shows the evidence and the rule behind it.",
+      "result": "The demo runs on sample data. Salesforce and HubSpot revenue is next.",
+      "skills": [
+        "Data quality"
+      ],
+      "links": [
+        {
+          "label": "Try the demo",
+          "url": "https://yunuskalam-ai.github.io/metricconvene/demo/"
+        },
+        {
+          "label": "View code",
+          "url": "https://github.com/yunuskalam-ai/metricconvene"
+        }
+      ],
+      "image": "images/metricconvene.webp",
+      "imageAlt": "MetricConvene home page showing spend, leads and cost per lead on sample data"
+    },
+    {
+      "id": "daraz-salesforce",
+      "name": "Daraz Salesforce",
+      "kind": "One CRM, five countries",
+      "summary": "I led Salesforce implementations across five countries, then the upgrade that aligned Daraz with Lazada’s process after Alibaba bought the company.",
+      "result": "Sales, Service and Marketing Cloud.",
+      "skills": [
+        "Salesforce",
+        "Workflows"
+      ],
+      "links": [],
+      "list": [
+        "Pakistan",
+        "Bangladesh",
+        "Sri Lanka",
+        "Nepal",
+        "Myanmar"
+      ]
+    }
+  ]
+}

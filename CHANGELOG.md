@@ -1,6 +1,12 @@
 # Changelog
 
-## v2.0.0 (unreleased)
+## v2.1.0 (unreleased)
+
+### Added
+
+- Projects are read from GitHub every day, tested and published. Site text moved to `content.json`.
+
+## v2.0.0 — 2026-12-26
 
 ### Changed
 
