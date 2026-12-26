@@ -24,8 +24,8 @@
 ## Projects
 
 - [Ask Onboarding](https://yunuskalam-ai.github.io/portfolio/ask-onboarding.html): Answers new employees’ questions from company documents and opens the exact passage. If it doesn’t know, it says so and drafts a help-desk ticket. 15 of 16 test questions answered correctly. All 4 unanswerable ones refused.
-- [MetricConvene](https://yunuskalam-ai.github.io/metricconvene/): Brings Meta Ads, Google Ads and Google Analytics 4 together. Each recommendation shows the evidence and the rule behind it. The demo runs on sample data. Salesforce and HubSpot revenue is next.
-- Daraz Salesforce: I led Salesforce implementations across five countries, then the upgrade that aligned Daraz with Lazada’s process after Alibaba bought the company.
+- [MetricConvene](https://yunuskalam-ai.github.io/metricconvene/demo/): Brings Meta Ads, Google Ads and Google Analytics 4 together. Each recommendation shows the evidence and the rule behind it. The demo runs on sample data. Salesforce and HubSpot revenue is next.
+- Daraz Salesforce: I led Salesforce implementations across five countries, then the upgrade that aligned Daraz with Lazada’s process after Alibaba bought the company. Sales, Service and Marketing Cloud.
 
 ## Contact
 

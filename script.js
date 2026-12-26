@@ -76,7 +76,7 @@
     $('[data-out=pain]').textContent = painText;
     send.href = 'mailto:yunuskalam@gmail.com?subject=' + encodeURIComponent('About our CRM') + '&body=' + encodeURIComponent(`Hi Yunus, we run on ${mailTool}, but ${painText}. Can we talk?`);
   };
-  const choosePain = (n) => { picked.pain = n; write(); openProject(Number(answers[n].dataset.proof)); };
+  const choosePain = (n) => { picked.pain = n; write(); openProject(projectOf(answers[n].dataset.proof)); };
   slots.forEach((slot) => {
     const word = $('.word', slot), menu = $('.menu', slot);
     word.addEventListener('focus', finish);
@@ -100,6 +100,7 @@
 
   // ---- Projects: one open at a time ----
   const projects = $$('.project');
+  const projectOf = (id) => projects.findIndex((p) => p.id === id);
   function openProject(n) {
     projects.forEach((p, i) => { $('.body', p).hidden = i !== n; $('.row', p).setAttribute('aria-expanded', String(i === n)); });
   }
@@ -157,7 +158,7 @@
     el.addEventListener('click', () => {
       held = [c, n];
       if (c === 'a') { choosePain(n); measure(); paint(); }
-      if (c === 'c') openProject(n);
+      if (c === 'c') openProject(projectOf(el.dataset.project));
       pick(c, n);
     });
   });
@@ -166,7 +167,7 @@
   // ---- Start ----
   const layout = () => { measure(); paint(); drawWires(); };
   write();
-  openProject(Number(answers[0].dataset.proof));
+  openProject(projectOf(answers[0].dataset.proof));
   pick('a', 0);
   if (calm.matches) clean = 100;
   slider.value = String(clean);

@@ -1,0 +1,67 @@
+# Adds and refreshes projects from GitHub, then updates the live site.
+name: Update projects
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # every day, 07:17 in Karachi
+  workflow_dispatch: # the "Run workflow" button
+  push:
+    branches: [main]
+    paths: [content.json, src/**, scripts/build.mjs, scripts/sync.mjs, .github/workflows/update-projects.yml]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update-projects
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Read projects from GitHub
+        run: node scripts/sync.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Build the pages
+        run: node scripts/build.mjs
+
+      - name: Check for changes
+        id: changes
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "found=no" >> "$GITHUB_OUTPUT"; else echo "found=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Test in a real browser
+        if: steps.changes.outputs.found == 'yes'
+        run: node scripts/e2e.mjs
+
+      - name: Save and publish
+        if: steps.changes.outputs.found == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update projects from GitHub"
+          git push origin HEAD:main
+          # A push made by a workflow does not start a Pages build, so ask for one.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+      # Fails last, after good changes are live, so GitHub emails the owner.
+      - name: Report projects that need fixing
+        run: |
+          if [ -s sync-problems.log ]; then
+            { echo "### Projects that need fixing"; sed 's/^/- /' sync-problems.log; } >> "$GITHUB_STEP_SUMMARY"
+            cat sync-problems.log
+            exit 1
+          fi
