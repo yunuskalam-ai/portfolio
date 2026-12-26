@@ -23,7 +23,8 @@ const projects = [
   ...synced.projects,
   ...c.projects.map((p) => {
     const o = (p.repo && synced.overrides[p.repo]) || {};
-    return { ...p, ...o, links: p.links?.length ? p.links : o.links };
+    const study = o.caseStudy ? [{ label: 'Read the case study', url: p.id + '.html' }] : [];
+    return { ...p, ...o, links: [...study, ...(p.links || [])] };
   })
 ];
 const ids = projects.map((p) => p.id);

@@ -32,8 +32,8 @@ const full = {
   caseStudy: { sections: [{ heading: 'The problem', text: ['Leads waited.'] }, { heading: 'How it works', steps: ['Score.', 'Send.'] }], results: [{ value: '200', label: 'sample leads' }] }
 };
 try {
-  repos = [repo('lead-router'), repo('plain-tool', { created_at: '2027-02-01T00:00:00Z' }), repo('secret', { private: true }), repo('copied', { fork: true }), repo('not-marked', { topics: [] }), repo('ask-onboarding', { topics: [] })];
-  files = { 'lead-router:portfolio.json': JSON.stringify(full), 'lead-router:docs/shot.png': shot, 'ask-onboarding:portfolio.json': JSON.stringify({ result: 'A newer result.' }) };
+  repos = [repo('lead-router'), repo('plain-tool', { created_at: '2027-02-01T00:00:00Z' }), repo('secret', { private: true }), repo('copied', { fork: true }), repo('not-marked', { topics: [] }), repo('ask-onboarding', { topics: [] }), repo('metricconvene', { topics: [] })];
+  files = { 'lead-router:portfolio.json': JSON.stringify(full), 'lead-router:docs/shot.png': shot, 'ask-onboarding:portfolio.json': JSON.stringify({ result: 'A newer result.' }), 'metricconvene:portfolio.json': JSON.stringify({ caseStudy: full.caseStudy }) };
   const out = await update();
   let page = read('index.html');
   assert.match(out, /skill "Telepathy" is not on the site/);
@@ -45,6 +45,7 @@ try {
   assert.match(page, /data-proof="lead-router"/);
   assert.ok(existsSync(path.join(site, 'images/github/lead-router.png')));
   assert.match(read('lead-router.html'), /How it works/);
+  assert.match(read('metricconvene.html'), /Try the demo/); assert.match(page, /href="metricconvene\.html">Read the case study/);
   assert.match(read('sitemap.xml'), /lead-router\.html/); assert.match(read('llms.txt'), /plain-tool|Plain tool/);
   const browser = await run('e2e.mjs');
   assert.equal(browser.code, 0, 'browser tests with new projects: ' + browser.out.split('\n').filter((l, n, a) => /FAIL/.test(l) || /FAIL/.test(a[n + 1] || '')).join('\n'));

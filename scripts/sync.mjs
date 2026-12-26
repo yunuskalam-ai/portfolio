@@ -62,7 +62,7 @@ async function details(repo, pinned) {
     return hit ? [hit] : [];
   });
   const id = pinned?.id || repo.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const caseStudy = pinned ? undefined : study(o.caseStudy);
+  const caseStudy = id === 'ask-onboarding' ? undefined : study(o.caseStudy); // that page is written by hand
   const demo = web(o.demo || (pinned ? '' : repo.homepage), 'demo');
   const solution = text(o, 'solution', 80);
   if (solution && !content.solutions.some((s) => s.title.toLowerCase() === solution.toLowerCase())) throw new Error(`"solution" must be one of: ${content.solutions.map((s) => s.title).join(', ')}`);
