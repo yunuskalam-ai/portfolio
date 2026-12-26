@@ -3,31 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found — Yunus Kalam</title>
-  <meta name="robots" content="noindex">
+  <title>Page not found | Yunus Kalam</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aHUZEfGg70eHfNRSXjJzHPLK2IK3+XRsuxaqxrmNgPc='; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
-  <meta name="theme-color" content="#f3f0e8">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script>
-    document.documentElement.classList.add('js');
-    try {
-      var saved = localStorage.getItem('theme');
-      var preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = saved || preferred;
-    } catch (error) {
-      document.documentElement.dataset.theme = 'light';
-    }
-  </script>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FAFBFA">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/portfolio/apple-touch-icon.png">
+  <link rel="manifest" href="/portfolio/site.webmanifest">
+  <link rel="preload" href="/portfolio/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/portfolio/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/portfolio/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <main class="error-page" id="main">
-    <p class="eyebrow">Error / 404</p>
-    <h1>This signal<br><em>dropped.</em></h1>
-    <p>The page you’re looking for has moved or never existed.</p>
-    <a class="button button-primary" href="index.html">Return home <span aria-hidden="true">↘</span></a>
-  </main>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="top"><a class="name" href="/portfolio/">Yunus Kalam</a></header>
+    <main class="lost" id="main" tabindex="-1">
+      <h1>We looked for this page, but <mark>there’s no record of it.</mark></h1>
+      <p class="links"><a class="solid" href="/portfolio/">Go to the home page</a></p>
+    </main>
+  </div>
 </body>
 </html>

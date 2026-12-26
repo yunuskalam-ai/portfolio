@@ -21,5 +21,5 @@ This repository is a static portfolio. The main security considerations are:
 
 - no server-side code or secrets,
 - no third-party runtime dependencies,
-- no external fonts, trackers, or analytics,
+- fonts are self-hosted; no trackers or analytics,
 - Content Security Policy and referrer policy declared in page metadata.

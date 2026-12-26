@@ -1,219 +1,191 @@
-(function () {
+(() => {
   'use strict';
-
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  const themeToggle = document.querySelector('[data-theme-toggle]');
-  const menuToggle = document.querySelector('.menu-toggle');
-  const primaryNav = document.getElementById('primary-nav');
-  const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
-  const railDots = Array.from(document.querySelectorAll('.rail-dots span'));
-  const revealItems = Array.from(document.querySelectorAll('.reveal'));
-  const progressBar = document.querySelector('.scroll-progress');
-  const emailButton = document.querySelector('[data-email]');
-  const yearNodes = Array.from(document.querySelectorAll('[data-year]'));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const ease = (x) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 
-  function getStoredTheme() {
-    try {
-      return localStorage.getItem('theme');
-    } catch (error) {
-      return null;
-    }
-  }
+  // ---- Opening: scattered records that clean up into the sentence ----
+  // [text, the yellow word it ends up in: 0 = CRM, 1 = problem]
+  const RAW = [['SALES FORCE', 0], ['ppl dont trust data', 1], ['pipline report', 1], ['hub spot', 0], ['DATA WRONG again', 1], ['salesforce.com', 0], ['sales proces v3 FINAL', 1], ['test the AI ?', 1], ['Pipeline_rpt_copy', 1], ['Sales force (2)', 0], ['chatbot - ask IT', 1], ['data is wrong??', 1], ['Hubspot (dup)', 0], ['who owns this field', 1], ['ask onbording', 1], ['power-bi', 0]];
+  const noise = (n) => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5; return x - Math.floor(x); };
+  const stage = $('.stage'), slider = $('#clean'), label = $('label[for=clean]'), status = $('#clean-status');
+  const words = $$('.word'), hero = $('.hero');
+  const bits = RAW.map(([text]) => { const el = document.createElement('span'); el.textContent = text; $('.bits').append(el); return el; });
+  let clean = 0, spots = [], wait, frame;
 
-  function storeTheme(theme) {
-    try {
-      localStorage.setItem('theme', theme);
-    } catch (error) {
-      return;
-    }
-  }
-
-  function syncThemeLabel() {
-    if (!themeToggle) return;
-    const isDark = root.dataset.theme === 'dark';
-    themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-    themeToggle.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-  }
-
-  if (themeToggle) {
-    syncThemeLabel();
-    themeToggle.addEventListener('click', function () {
-      const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = nextTheme;
-      storeTheme(nextTheme);
-      syncThemeLabel();
-    });
-  }
-
-  const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  const onThemeChange = function (event) {
-    if (getStoredTheme()) return;
-    root.dataset.theme = event.matches ? 'dark' : 'light';
-    syncThemeLabel();
+  const measure = () => {
+    const box = stage.getBoundingClientRect();
+    const ends = words.map((w) => { const r = w.getBoundingClientRect(); return [r.left - box.left, r.top - box.top + 14]; });
+    const small = box.width < 700, cols = small ? 2 : 4, cw = box.width / cols, rh = box.height / Math.ceil(RAW.length / cols);
+    spots = RAW.map(([, to], n) => ({
+      x: Math.min((n % cols) * cw + noise(n + 1) * cw * (small ? 0.04 : 0.26), box.width - bits[n].offsetWidth - 4),
+      y: Math.floor(n / cols) * rh + noise(n + 9) * Math.max(0, rh - 36) + 4,
+      turn: (noise(n + 21) - 0.5) * (small ? 10 : 20),
+      lag: noise(n + 33) * 0.25,
+      end: ends[to]
+    }));
   };
-
-  if (typeof themeQuery.addEventListener === 'function') {
-    themeQuery.addEventListener('change', onThemeChange);
-  } else if (typeof themeQuery.addListener === 'function') {
-    themeQuery.addListener(onThemeChange);
-  }
-
-  function closeMenu() {
-    if (!menuToggle || !primaryNav) return;
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.querySelector('.menu-toggle-label').textContent = 'Menu';
-    primaryNav.classList.remove('is-open');
-  }
-
-  function openMenu() {
-    if (!menuToggle || !primaryNav) return;
-    menuToggle.setAttribute('aria-expanded', 'true');
-    menuToggle.querySelector('.menu-toggle-label').textContent = 'Close';
-    primaryNav.classList.add('is-open');
-  }
-
-  if (menuToggle && primaryNav) {
-    menuToggle.addEventListener('click', function () {
-      if (menuToggle.getAttribute('aria-expanded') === 'true') {
-        closeMenu();
-      } else {
-        openMenu();
-      }
+  const paint = () => {
+    const q = clean / 100, done = clean >= 99.5;
+    hero.style.setProperty('--ink-a', ease((q - 0.5) / 0.35).toFixed(3));
+    hero.style.setProperty('--mark-w', (ease((q - 0.7) / 0.3) * 100).toFixed(1) + '%');
+    hero.style.setProperty('--answer-a', ease((q - 0.75) / 0.25).toFixed(3));
+    bits.forEach((el, n) => {
+      const s = spots[n], m = ease((q - s.lag) / 0.6), gone = ease((m - 0.5) / 0.42);
+      el.style.opacity = (1 - gone).toFixed(3);
+      el.style.transform = `translate(${(s.x + (s.end[0] - s.x) * m).toFixed(1)}px,${(s.y + (s.end[1] - s.y) * m).toFixed(1)}px) rotate(${(s.turn * (1 - m)).toFixed(2)}deg)`;
     });
-
-    primaryNav.addEventListener('click', function (event) {
-      if (event.target.closest('a')) closeMenu();
-    });
-
-    document.addEventListener('click', function (event) {
-      if (menuToggle.getAttribute('aria-expanded') !== 'true') return;
-      if (primaryNav.contains(event.target) || menuToggle.contains(event.target)) return;
-      closeMenu();
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeMenu();
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 720) closeMenu();
-    });
-  }
-
-  function setActiveSection(id) {
-    navLinks.forEach(function (link) {
-      const isActive = link.dataset.nav === id;
-      link.classList.toggle('is-active', isActive);
-      if (isActive) {
-        link.setAttribute('aria-current', 'location');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    });
-
-    const sectionIds = ['work', 'capabilities', 'about', 'contact'];
-    const activeIndex = sectionIds.indexOf(id);
-    railDots.forEach(function (dot, index) {
-      dot.classList.toggle('is-active', index === activeIndex);
-    });
-  }
-
-  if ('IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: '-32% 0px -58% 0px', threshold: 0 }
-    );
-
-    ['work', 'capabilities', 'about', 'contact'].forEach(function (id) {
-      const section = document.getElementById(id);
-      if (section) sectionObserver.observe(section);
-    });
-
-    const revealObserver = new IntersectionObserver(
-      function (entries, observer) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
-    );
-
-    revealItems.forEach(function (item) {
-      revealObserver.observe(item);
-    });
-  } else {
-    revealItems.forEach(function (item) {
-      item.classList.add('is-visible');
-    });
-  }
-
-  let progressTicking = false;
-
-  function updateProgress() {
-    const scrollable = root.scrollHeight - window.innerHeight;
-    const progress = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
-    if (progressBar) progressBar.style.transform = 'scaleX(' + progress + ')';
-    progressTicking = false;
-  }
-
-  function requestProgressUpdate() {
-    if (progressTicking) return;
-    progressTicking = true;
-    window.requestAnimationFrame(updateProgress);
-  }
-
-  window.addEventListener('scroll', requestProgressUpdate, { passive: true });
-  window.addEventListener('resize', requestProgressUpdate);
-  updateProgress();
-
-  async function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
+    const says = done ? '1 clear sentence' : clean < 1 ? '16 records, 6 duplicates' : 'Cleaning';
+    if (status.textContent !== says) {
+      status.textContent = says;
+      label.textContent = done ? 'Now change the marked words to match yours' : 'Drag to clean this up';
+      slider.setAttribute('aria-valuetext', says);
     }
+  };
+  const setClean = (v) => { clean = v; slider.value = String(Math.round(v)); paint(); };
+  const stopAuto = () => { clearTimeout(wait); cancelAnimationFrame(frame); };
+  const finish = () => { if (clean < 100) { stopAuto(); setClean(100); } };
+  slider.addEventListener('input', () => { stopAuto(); closeMenus(); clean = Number(slider.value); paint(); });
+  slider.addEventListener('pointerdown', stopAuto);
 
-    const helper = document.createElement('textarea');
-    helper.value = text;
-    helper.setAttribute('readonly', '');
-    helper.style.position = 'fixed';
-    helper.style.opacity = '0';
-    document.body.appendChild(helper);
-    helper.select();
-    document.execCommand('copy');
-    helper.remove();
+  // ---- The sentence ----
+  const slots = $$('.slot'), answers = $$('.answer'), send = $('#send');
+  const picked = { tool: 0, pain: 0 };
+  const optionsOf = (slot) => $$('.opt', slot);
+  function closeMenus() {
+    slots.forEach((s) => { $('.menu', s).hidden = true; $('.word', s).setAttribute('aria-expanded', 'false'); });
   }
-
-  if (emailButton) {
-    const copyLabel = emailButton.querySelector('.copy-label');
-    let resetTimer;
-
-    emailButton.addEventListener('click', async function () {
-      const email = emailButton.dataset.email;
-      if (!email) return;
-
-      try {
-        await copyText(email);
-        emailButton.classList.add('is-copied');
-        copyLabel.textContent = 'Copied';
-        window.clearTimeout(resetTimer);
-        resetTimer = window.setTimeout(function () {
-          emailButton.classList.remove('is-copied');
-          copyLabel.textContent = 'Copy';
-        }, 2200);
-      } catch (error) {
-        copyLabel.textContent = 'Select';
-        window.location.href = 'mailto:' + email;
-      }
+  const write = () => {
+    const [toolSlot, painSlot] = slots;
+    const tool = optionsOf(toolSlot)[picked.tool], pain = optionsOf(painSlot)[picked.pain];
+    const mailTool = tool.dataset.mail, painText = pain.textContent;
+    const [toolWord, painWord] = words;
+    toolWord.textContent = tool.textContent;
+    painWord.textContent = painText + '.';
+    toolWord.setAttribute('aria-label', `Your CRM: ${tool.textContent}. Change it`);
+    painWord.setAttribute('aria-label', `What is stuck: ${painText}. Change it`);
+    slots.forEach((s) => optionsOf(s).forEach((o, n) => n === picked[s.dataset.slot] ? o.setAttribute('aria-current', 'true') : o.removeAttribute('aria-current')));
+    answers.forEach((a, n) => {
+      a.classList.toggle('on', n === picked.pain);
+      const note = $('.note', a); note.hidden = false; note.textContent = tool.dataset.note;
     });
-  }
-
-  yearNodes.forEach(function (node) {
-    node.textContent = String(new Date().getFullYear());
+    $('[data-out=tool]').textContent = mailTool;
+    $('[data-out=pain]').textContent = painText;
+    send.href = 'mailto:yunuskalam@gmail.com?subject=' + encodeURIComponent('About our CRM') + '&body=' + encodeURIComponent(`Hi Yunus, we run on ${mailTool}, but ${painText}. Can we talk?`);
+  };
+  const choosePain = (n) => { picked.pain = n; write(); openProject(Number(answers[n].dataset.proof)); };
+  slots.forEach((slot) => {
+    const word = $('.word', slot), menu = $('.menu', slot);
+    word.addEventListener('focus', finish);
+    word.addEventListener('click', () => {
+      finish();
+      const open = menu.hidden;
+      closeMenus();
+      menu.hidden = !open;
+      word.setAttribute('aria-expanded', String(open));
+    });
+    optionsOf(slot).forEach((o, n) => o.addEventListener('click', () => {
+      if (slot.dataset.slot === 'pain') { choosePain(n); pick('a', n); held = null; } else { picked.tool = n; write(); }
+      closeMenus();
+      word.focus({ preventScroll: true });
+      measure(); paint();
+    }));
+    slot.addEventListener('focusout', (e) => { if (e.relatedTarget && !slot.contains(e.relatedTarget)) closeMenus(); });
+    slot.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenus(); word.focus(); } });
   });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.slot')) closeMenus(); });
+
+  // ---- Projects: one open at a time ----
+  const projects = $$('.project');
+  function openProject(n) {
+    projects.forEach((p, i) => { $('.body', p).hidden = i !== n; $('.row', p).setAttribute('aria-expanded', String(i === n)); });
+  }
+  projects.forEach((p, n) => $('.row', p).addEventListener('click', () => openProject($('.body', p).hidden ? n : -1)));
+  const fromHash = () => {
+    const n = projects.findIndex((p) => '#' + p.id === location.hash);
+    if (n >= 0) { openProject(n); projects[n].scrollIntoView(); }
+  };
+  addEventListener('hashchange', fromHash);
+
+  // ---- Map of solutions, skills and projects ----
+  const nodes = Object.fromEntries(['a', 'b', 'c'].map((c) => [c, $$(`.node[data-col=${c}]`)]));
+  const facts = Object.fromEntries(['a', 'b', 'c'].map((c) => [c, $$(`.fact[data-col=${c}]`)]));
+  const edges = (c) => nodes[c].flatMap((el, from) => el.dataset.to.split(' ').filter(Boolean).map((to) => [from, Number(to)]));
+  const AB = edges('a'), BC = edges('b');
+  const wires = { a: $('[data-wire=a]'), b: $('[data-wire=b]') };
+  const lines = {};
+  for (const [c, list] of [['a', AB], ['b', BC]]) {
+    lines[c] = list.map(() => wires[c].appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')));
+  }
+  const drawWires = () => {
+    for (const [c, next, list] of [['a', 'b', AB], ['b', 'c', BC]]) {
+      const r = wires[c].getBoundingClientRect();
+      if (!r.width) continue;
+      const mid = (el) => { const q = el.getBoundingClientRect(); return (q.top + q.height / 2 - r.top).toFixed(1); };
+      const x1 = 4, x2 = r.width - 16, xm = (x1 + x2) / 2;
+      list.forEach(([from, to], n) => {
+        const y1 = mid(nodes[c][from]), y2 = mid(nodes[next][to]);
+        lines[c][n].setAttribute('d', `M${x1} ${y1}C${xm} ${y1} ${xm} ${y2} ${x2} ${y2}`);
+      });
+    }
+  };
+  let held = null; // a click holds the choice when the pointer leaves
+  function pick(c, i) {
+    const lit = { a: new Set(), b: new Set(), c: new Set() };
+    lit[c].add(i);
+    if (c === 'a') { AB.forEach(([x, y]) => x === i && lit.b.add(y)); BC.forEach(([x, y]) => lit.b.has(x) && lit.c.add(y)); }
+    if (c === 'b') { AB.forEach(([x, y]) => y === i && lit.a.add(x)); BC.forEach(([x, y]) => x === i && lit.c.add(y)); }
+    if (c === 'c') { BC.forEach(([x, y]) => y === i && lit.b.add(x)); AB.forEach(([x, y]) => lit.b.has(y) && lit.a.add(x)); }
+    for (const col of ['a', 'b', 'c']) {
+      nodes[col].forEach((el, n) => {
+        const on = col === c && n === i;
+        el.classList.toggle('lit', lit[col].has(n));
+        el.classList.toggle('picked', on);
+        el.setAttribute('aria-pressed', String(on));
+      });
+      facts[col].forEach((el, n) => el.classList.toggle('on', col === c && n === i));
+    }
+    AB.forEach(([x, y], n) => lines.a[n].classList.toggle('lit', lit.a.has(x) && lit.b.has(y)));
+    BC.forEach(([x, y], n) => lines.b[n].classList.toggle('lit', lit.b.has(x) && lit.c.has(y)));
+  }
+  for (const c of ['a', 'b', 'c']) nodes[c].forEach((el, n) => {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(c, n); });
+    el.addEventListener('focus', () => pick(c, n));
+    el.addEventListener('click', () => {
+      held = [c, n];
+      if (c === 'a') { choosePain(n); measure(); paint(); }
+      if (c === 'c') openProject(n);
+      pick(c, n);
+    });
+  });
+  $('.map').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(...(held || ['a', picked.pain])); });
+
+  // ---- Start ----
+  const layout = () => { measure(); paint(); drawWires(); };
+  write();
+  openProject(Number(answers[0].dataset.proof));
+  pick('a', 0);
+  if (calm.matches) clean = 100;
+  slider.value = String(clean);
+  layout();
+  root.classList.add('ready');
+  window.siteReady = true;
+  fromHash();
+  const ro = new ResizeObserver(layout);
+  ro.observe(stage); ro.observe($('.map'));
+  document.fonts.ready.then(layout);
+
+  // If nobody touches the slider, it cleans itself up once.
+  if (!calm.matches) wait = setTimeout(() => {
+    let began;
+    const tick = (now) => {
+      began ??= now;
+      setClean(Math.min(100, (now - began) / 22));
+      if (clean < 100) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }, 3000);
 })();

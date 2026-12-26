@@ -31,6 +31,8 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
@@ -73,6 +75,8 @@ const server = createServer(async (request, response) => {
   try {
     const requestUrl = new URL(request.url, 'http://127.0.0.1');
     let pathname = decodeURIComponent(requestUrl.pathname);
+    // GitHub Pages serves the site under /portfolio/, which 404.html links to.
+    pathname = pathname.replace(/^\/portfolio(?=\/)/, '');
     if (pathname.endsWith('/')) pathname += 'index.html';
     const filePath = path.resolve(root, `.${pathname}`);
     if (!filePath.startsWith(root)) {
@@ -101,6 +105,7 @@ const debugPort = await getFreePort();
 const userDataDir = await mkdtemp(path.join(tmpdir(), 'portfolio-e2e-'));
 const browserProcess = spawn(browser, [
   '--headless=new',
+  ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
   '--disable-gpu',
   '--no-first-run',
   '--no-default-browser-check',
@@ -133,6 +138,12 @@ try {
     if (message.method === 'Runtime.exceptionThrown') {
       exceptions.push(message.params.exceptionDetails.text || 'Runtime exception');
     }
+    if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error') {
+      exceptions.push(message.params.entry.text + ' ' + (message.params.entry.url || ''));
+    }
+    if (message.method === 'Network.requestWillBeSent' && /^https?:/.test(message.params.request.url) && !message.params.request.url.startsWith(baseUrl)) {
+      exceptions.push('Outside request: ' + message.params.request.url);
+    }
     if (!message.id) return;
     const waiter = pending.get(message.id);
     if (!waiter) return;
@@ -160,12 +171,8 @@ try {
   await cdp('Page.enable');
   await cdp('Runtime.enable');
   await cdp('Network.enable');
+  await cdp('Log.enable');
   await cdp('Network.setCacheDisabled', { cacheDisabled: true });
-  await send('Browser.grantPermissions', {
-    origin: baseUrl,
-    permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite']
-  });
-
   async function evaluate(expression) {
     const result = await cdp('Runtime.evaluate', {
       expression,
@@ -184,12 +191,6 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 120));
   }
 
-  async function reload() {
-    await cdp('Page.reload', { ignoreCache: true });
-    await waitFor(() => evaluate('document.readyState === "complete" && !!document.querySelector("h1")'));
-    await new Promise((resolve) => setTimeout(resolve, 120));
-  }
-
   async function setViewport(width, height) {
     await cdp('Emulation.setDeviceMetricsOverride', {
       width,
@@ -201,205 +202,195 @@ try {
     });
   }
 
-  await setViewport(1440, 900);
-  await navigate('/');
-  await evaluate('localStorage.clear()');
-  await reload();
+  const $ = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
+  const settle = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
+  const text = (selector) => evaluate(`${$(selector)}.textContent.trim()`);
+  const overflow = () => evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+
+  async function centre(selector) {
+    await evaluate(`${$(selector)}.scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await settle(60);
+    return evaluate(`(() => { const r = ${$(selector)}.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, right: r.right }; })()`);
+  }
+  const mouse = (type, x, y, extra = {}) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...extra });
+  async function click(selector) {
+    const { x, y } = await centre(selector);
+    await mouse('mouseMoved', x, y, { button: 'none' });
+    await mouse('mousePressed', x, y);
+    await mouse('mouseReleased', x, y);
+    await settle();
+  }
+  async function key(name, code, extra = {}) {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code, ...extra });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
+    await settle(120);
+  }
+  const motion = (value) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+  const openProjects = () => evaluate("[...document.querySelectorAll('.project')].filter((p) => !p.querySelector('.body').hidden).map((p) => p.id).join()");
 
   const viewports = [
     { width: 1440, height: 900, label: 'desktop' },
     { width: 1024, height: 768, label: 'laptop' },
     { width: 768, height: 1024, label: 'tablet' },
-    { width: 390, height: 844, label: 'mobile' }
+    { width: 390, height: 844, label: 'phone' },
+    { width: 320, height: 640, label: 'small phone' }
   ];
 
-  for (const viewport of viewports) {
-    await setViewport(viewport.width, viewport.height);
+  // Layout, with every sentence and both menus open at each width.
+  await motion('reduce');
+  for (const { width, height, label } of viewports) {
+    await setViewport(width, height);
+    for (const page of ['/', '/ask-onboarding.html', '/404.html']) {
+      await navigate(page);
+      const extra = await overflow();
+      const h1 = await evaluate("document.querySelectorAll('h1').length");
+      record(`${page} fits ${width}px (${label}) with one h1`, extra <= 0 && h1 === 1, `overflow=${extra}, h1=${h1}`);
+    }
     await navigate('/');
-    const metrics = await evaluate(`(() => {
-      const root = document.documentElement;
-      const nav = document.querySelector('.primary-nav');
-      const menu = document.querySelector('.menu-toggle');
+    const spill = await evaluate(`(() => {
+      const bad = [];
+      const off = (what, el) => { const r = el.getBoundingClientRect(); if (r.left < -0.5 || r.right > innerWidth + 0.5) bad.push(what + ' ' + Math.round(r.left) + '-' + Math.round(r.right)); };
+      const [tool, pain] = document.querySelectorAll('.slot');
+      for (let t = 0; t < 4; t++) for (let p = 0; p < 5; p++) {
+        tool.querySelectorAll('.opt')[t].click(); pain.querySelectorAll('.opt')[p].click();
+        for (const slot of [tool, pain]) { off('word ' + t + p, slot.querySelector('.word')); slot.querySelector('.word').click(); off('menu ' + t + p, slot.querySelector('.menu')); slot.querySelector('.word').click(); }
+        if (document.documentElement.scrollWidth > innerWidth) bad.push('page ' + t + p);
+      }
+      return bad;
+    })()`);
+    record(`All 20 sentences and their menus fit ${width}px`, spill.length === 0, spill.join('; '));
+  }
+
+  // Reduced motion starts clean.
+  await setViewport(1440, 900);
+  await navigate('/');
+  record('Reduced motion starts on the clean sentence', (await text('#clean-status')) === '1 clear sentence');
+  await motion('no-preference');
+
+  // Opening.
+  await navigate('/');
+  record('Opening starts messy', (await text('#clean-status')) === '16 records, 6 duplicates');
+  const bar = await centre('#clean');
+  await mouse('mousePressed', bar.left + 24, bar.y);
+  await mouse('mouseMoved', bar.x, bar.y, { buttons: 1 });
+  await settle(80);
+  const half = await text('#clean-status');
+  await mouse('mouseMoved', bar.right - 2, bar.y, { buttons: 1 });
+  await mouse('mouseReleased', bar.right - 2, bar.y);
+  await settle(80);
+  const dragged = await evaluate(`({ status: ${$('#clean-status')}.textContent, left: [...document.querySelectorAll('.bits span')].filter((b) => Number(b.style.opacity) > 0.02).length, ink: getComputedStyle(${$('.hero')}).getPropertyValue('--ink-a').trim() })`);
+  record('Dragging the slider turns the mess into the sentence', half === 'Cleaning' && dragged.status === '1 clear sentence' && dragged.left === 0 && Number(dragged.ink) === 1, `${half} / ${JSON.stringify(dragged)}`);
+  await navigate('/');
+  await settle(3000 + 2200 + 900);
+  record('An untouched opening cleans itself up', (await text('#clean-status')) === '1 clear sentence');
+  await navigate('/');
+  await evaluate(`${$('#clean')}.focus()`);
+  await key('End', 35);
+  record('The slider works from the keyboard', (await text('#clean-status')) === '1 clear sentence');
+
+  // Sentence.
+  await click('[data-slot=tool] .word');
+  await click('[data-slot=tool] .opt:nth-child(3)');
+  await click('[data-slot=pain] .word');
+  await click('[data-slot=pain] .opt:nth-child(4)');
+  const said = await evaluate(`({
+    sentence: [...document.querySelectorAll('.word')].map((w) => w.textContent).join(' | '),
+    answer: ${$('.answer.on h2')}.textContent, note: ${$('.answer.on .note')}.textContent,
+    letter: ${$('.letter')}.textContent, mail: decodeURIComponent(${$('#send')}.href),
+    fact: ${$('.fact.on strong')}.textContent, open: [...document.querySelectorAll('.menu')].filter((m) => !m.hidden).length
+  })`);
+  record('Changing the yellow words updates the answer, map and email',
+    said.sentence === 'both of them | nobody can find answers.' && said.answer === 'Assistants that show sources' && said.fact === said.answer &&
+    /one owner/.test(said.note) && /both Salesforce and HubSpot, but nobody can find answers\. Can we talk/.test(said.letter) &&
+    said.mail.includes('both Salesforce and HubSpot, but nobody can find answers') && said.open === 0, JSON.stringify(said));
+  record('The matching project opens', (await openProjects()) === 'ask-onboarding', await openProjects());
+  await click('[data-slot=tool] .word');
+  await key('Escape', 27);
+  record('Escape closes a menu and keeps focus', await evaluate(`${$('[data-slot=tool] .menu')}.hidden && document.activeElement === ${$('[data-slot=tool] .word')}`));
+  await key('Enter', 13, { text: '\r' });
+  await key('Tab', 9);
+  await key('Enter', 13, { text: '\r' });
+  record('The sentence can be changed from the keyboard', (await text('[data-slot=tool] .word')) === 'Salesforce', await text('[data-slot=tool] .word'));
+
+  // Map.
+  const node = await centre('.col-b li:nth-child(4) .node');
+  await mouse('mouseMoved', node.x, node.y, { button: 'none' });
+  await settle();
+  const hovered = await evaluate(`({ fact: ${$('.fact.on strong')}.textContent, lit: [...document.querySelectorAll('.node.lit')].map((n) => n.textContent) })`);
+  record('Pointing at a skill lights what it connects to', hovered.fact === 'Data quality' && hovered.lit.join() === 'A CRM people believe,Data quality,MetricConvene', JSON.stringify(hovered));
+  await click('.col-a li:nth-child(2) .node');
+  record('Clicking a solution rewrites the sentence and opens its project',
+    (await text('[data-slot=pain] .word')) === 'it doesn’t match how we sell.' && (await openProjects()) === 'daraz-salesforce', await openProjects());
+  const loose = await evaluate(`(() => {
+    const bad = [];
+    for (const [c, next] of [['a', 'b'], ['b', 'c']]) {
+      const box = document.querySelector('[data-wire=' + c + ']').getBoundingClientRect();
+      const mids = (col) => [...document.querySelectorAll('.node[data-col=' + col + ']')].map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - box.top; });
+      const near = (y, list) => list.some((m) => Math.abs(m - y) < 1.5);
+      document.querySelectorAll('[data-wire=' + c + '] path').forEach((p) => { const n = p.getAttribute('d').match(/-?[\\d.]+/g).map(Number); if (!near(n[1], mids(c)) || !near(n[7], mids(next))) bad.push(p.getAttribute('d')); });
+    }
+    return bad;
+  })()`);
+  record('Every line meets the words it joins', loose.length === 0, loose.join('; '));
+
+  // Projects.
+  await click('#metricconvene .row');
+  const second = await openProjects();
+  await click('#metricconvene .row');
+  record('Projects open one at a time and close again', second === 'metricconvene' && (await openProjects()) === '', second);
+  await navigate('/ask-onboarding.html');
+  await click('.case-end a');
+  await waitFor(() => evaluate("location.hash === '#metricconvene' && window.siteReady === true"));
+  await settle(400);
+  record('The case study leads to the next project, opened', (await openProjects()) === 'metricconvene');
+
+  // Touch.
+  await setViewport(390, 844);
+  await navigate('/');
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const tapAt = await centre('.col-b li:nth-child(7) .node');
+  await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tapAt.x, y: tapAt.y }] });
+  await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await settle(400);
+  const tapped = await evaluate(`(() => { const r = ${$('.fact.on')}.getBoundingClientRect(); return { fact: ${$('.fact.on strong')}.textContent, seen: r.top >= 0 && r.bottom <= innerHeight }; })()`);
+  record('On a phone, tapping a skill shows its explanation on screen', tapped.fact === 'Retrieval (RAG)' && tapped.seen, JSON.stringify(tapped));
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+  // Search engines and visitors without JavaScript get everything.
+  await setViewport(1440, 900);
+  await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+  await cdp('Page.navigate', { url: `${baseUrl}/` });
+  await settle(900);
+  const plain = await evaluate(`(() => {
+    const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    return { answers: [...document.querySelectorAll('.answer')].filter(seen).length, facts: [...document.querySelectorAll('.fact')].filter(seen).length, projects: [...document.querySelectorAll('.project .body')].filter(seen).length, slider: seen(document.querySelector('#clean')) };
+  })()`);
+  await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+  record('Without JavaScript all content is visible', plain.answers === 5 && plain.facts === 16 && plain.projects === 3 && !plain.slider, JSON.stringify(plain));
+
+  // Markup, links and metadata.
+  for (const page of ['/', '/ask-onboarding.html']) {
+    await navigate(page);
+    const audit = await evaluate(`(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+      const name = (e) => e.textContent.trim() || e.getAttribute('aria-label');
       return {
-        overflow: root.scrollWidth - root.clientWidth,
-        width: window.innerWidth,
-        h1Count: document.querySelectorAll('h1').length,
-        navDisplay: getComputedStyle(nav).display,
-        menuDisplay: getComputedStyle(menu).display,
-        title: document.title
+        duplicateIds: ids.filter((id, n) => ids.indexOf(id) !== n),
+        nameless: [...document.querySelectorAll('a[href],button')].filter((e) => !name(e)).length,
+        images: [...document.images].filter((i) => !i.alt || !i.getAttribute('width')).length,
+        skip: !!document.querySelector('.skip'), canonical: document.querySelector('link[rel=canonical]')?.href,
+        description: document.querySelector('meta[name=description]').content.length,
+        json: [...document.querySelectorAll('script[type="application/ld+json"]')].every((s) => !!JSON.parse(s.textContent)['@graph'])
       };
     })()`);
-
-    record(
-      `No horizontal overflow at ${viewport.width}x${viewport.height} (${viewport.label})`,
-      metrics.overflow <= 1,
-      JSON.stringify(metrics)
-    );
-    record(
-      `Exactly one h1 at ${viewport.width}x${viewport.height}`,
-      metrics.h1Count === 1,
-      `h1Count=${metrics.h1Count}`
-    );
-
-    if (viewport.width <= 720) {
-      record(
-        `Mobile navigation is collapsed at ${viewport.width}px`,
-        metrics.navDisplay === 'none' && metrics.menuDisplay !== 'none',
-        `nav=${metrics.navDisplay}, menu=${metrics.menuDisplay}`
-      );
-    } else {
-      record(
-        `Desktop navigation is visible at ${viewport.width}px`,
-        metrics.navDisplay === 'flex' && metrics.menuDisplay === 'none',
-        `nav=${metrics.navDisplay}, menu=${metrics.menuDisplay}`
-      );
-    }
+    record(`${page} has clean markup and metadata`, !audit.duplicateIds.length && !audit.nameless && !audit.images && audit.skip && /^https:/.test(audit.canonical) && audit.description <= 160 && audit.json, JSON.stringify(audit));
+    const local = await evaluate("[...new Set([...document.querySelectorAll('a[href],link[href],img[src],script[src]')].map((e) => e.href || e.src).filter((u) => u.startsWith(location.origin)))]");
+    const broken = [];
+    for (const url of local) if ((await fetch(url)).status !== 200) broken.push(url);
+    record(`${page} has no broken local links`, broken.length === 0, broken.join());
   }
 
-  await setViewport(1440, 900);
-  await navigate('/');
-  const themeBefore = await evaluate('document.documentElement.dataset.theme');
-  await evaluate("document.querySelector('[data-theme-toggle]').click()");
-  const themeAfter = await evaluate('document.documentElement.dataset.theme');
-  record('Theme toggle changes the active theme', themeBefore !== themeAfter, `${themeBefore} -> ${themeAfter}`);
-  await reload();
-  const themePersisted = await evaluate('document.documentElement.dataset.theme');
-  record('Theme choice persists after reload', themePersisted === themeAfter, `expected=${themeAfter}, actual=${themePersisted}`);
-  await evaluate("localStorage.setItem('theme', 'light')");
-
-  await setViewport(390, 844);
-  await navigate('/');
-  await evaluate("document.querySelector('.menu-toggle').click()");
-  const menuOpen = await evaluate(`(() => ({
-    expanded: document.querySelector('.menu-toggle').getAttribute('aria-expanded'),
-    display: getComputedStyle(document.querySelector('.primary-nav')).display
-  }))()`);
-  record(
-    'Mobile menu opens with correct ARIA state',
-    menuOpen.expanded === 'true' && menuOpen.display === 'flex',
-    JSON.stringify(menuOpen)
-  );
-  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
-  const menuClosed = await evaluate("document.querySelector('.menu-toggle').getAttribute('aria-expanded')");
-  record('Escape closes the mobile menu', menuClosed === 'false', `aria-expanded=${menuClosed}`);
-
-  await setViewport(1440, 900);
-  await navigate('/');
-  await evaluate("document.querySelector('[data-email]').click()");
-  const copyWorked = await waitFor(
-    () => evaluate("document.querySelector('.copy-label').textContent.trim() === 'Copied'"),
-    3000
-  );
-  record('Copy-email interaction confirms success', copyWorked, 'copy label changed to Copied');
-
-  await navigate('/ask-onboarding.html');
-  const caseStudy = await evaluate(`(() => ({
-    h1: document.querySelector('h1')?.innerText || '',
-    sections: document.querySelectorAll('.case-section').length,
-    title: document.title
-  }))()`);
-  record(
-    'Case study renders with six documented sections',
-    caseStudy.sections === 6 && /Ask/i.test(caseStudy.h1),
-    JSON.stringify(caseStudy)
-  );
-
-  await setViewport(390, 844);
-  await navigate('/ask-onboarding.html');
-  const caseOverflow = await evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
-  record('Case study has no horizontal overflow at 390px', caseOverflow <= 1, `overflow=${caseOverflow}`);
-
-  const hardening = await evaluate(`(() => ({
-    csp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),
-    referrer: document.querySelector('meta[name="referrer"]')?.content || '',
-    codeRegions: Array.from(document.querySelectorAll('.code-block')).every((element) =>
-      element.getAttribute('tabindex') === '0' && element.getAttribute('role') === 'region'),
-    tableRegion: document.querySelector('.table-wrap')?.getAttribute('tabindex') === '0'
-  }))()`);
-  record(
-    'Security and keyboard-scroll metadata present',
-    hardening.csp && hardening.referrer === 'strict-origin-when-cross-origin' && hardening.codeRegions && hardening.tableRegion,
-    JSON.stringify(hardening)
-  );
-
-  await navigate('/404.html');
-  const notFound = await evaluate(`(() => ({
-    h1: document.querySelector('h1')?.innerText || '',
-    hasSkipLink: !!document.querySelector('.skip-link'),
-    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-  }))()`);
-  record(
-    '404 page is styled, accessible, and overflow-free',
-    /signal/i.test(notFound.h1) && notFound.hasSkipLink && notFound.overflow <= 1,
-    JSON.stringify(notFound)
-  );
-
-  await setViewport(1440, 900);
-  await navigate('/');
-  const homeLinks = await evaluate(`Array.from(new Set(Array.from(document.querySelectorAll('a[href]'))
-    .map((link) => link.getAttribute('href'))
-    .filter((href) => href && !href.startsWith('#') && !/^(https?:|mailto:|tel:)/i.test(href))))`);
-  await navigate('/ask-onboarding.html');
-  const caseLinks = await evaluate(`Array.from(new Set(Array.from(document.querySelectorAll('a[href]'))
-    .map((link) => link.getAttribute('href'))
-    .filter((href) => href && !href.startsWith('#') && !/^(https?:|mailto:|tel:)/i.test(href))))`);
-  const localLinks = Array.from(new Set([...homeLinks, ...caseLinks]));
-
-  const linkResults = [];
-  for (const href of localLinks) {
-    const url = new URL(href, `${baseUrl}/`);
-    const response = await fetch(url.href);
-    linkResults.push({ href, status: response.status });
-  }
-  record(
-    'All local links resolve successfully',
-    linkResults.every((item) => item.status === 200),
-    JSON.stringify(linkResults)
-  );
-
-  await setViewport(1440, 900);
-  await navigate('/');
-  const accessibility = await evaluate(`(() => {
-    const ids = Array.from(document.querySelectorAll('[id]')).map((element) => element.id);
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-    const namelessButtons = Array.from(document.querySelectorAll('button')).filter((button) => {
-      const name = (button.innerText || '').trim() || button.getAttribute('aria-label') || '';
-      return !name;
-    }).length;
-    const namelessLinks = Array.from(document.querySelectorAll('a[href]')).filter((link) => {
-      const name = (link.innerText || '').trim() || link.getAttribute('aria-label') || '';
-      return !name;
-    }).length;
-    return {
-      h1Count: document.querySelectorAll('h1').length,
-      hasSkipLink: !!document.querySelector('.skip-link'),
-      duplicates,
-      namelessButtons,
-      namelessLinks
-    };
-  })()`);
-  record(
-    'Accessible landmarks, names, and unique IDs',
-    accessibility.h1Count === 1 &&
-      accessibility.hasSkipLink &&
-      accessibility.duplicates.length === 0 &&
-      accessibility.namelessButtons === 0 &&
-      accessibility.namelessLinks === 0,
-    JSON.stringify(accessibility)
-  );
-
-  await evaluate("document.querySelector('.skip-link').focus()");
-  const skipFocused = await evaluate("document.activeElement.classList.contains('skip-link')");
-  record('Skip link is keyboard focusable', skipFocused, `activeElement=${skipFocused}`);
-
-  await cdp('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
-  });
-  const reducedMotion = await evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
-  record('Reduced-motion preference is respected', reducedMotion, `matches=${reducedMotion}`);
-  await cdp('Emulation.setEmulatedMedia', { features: [] });
-
-  record('No uncaught runtime exceptions', exceptions.length === 0, JSON.stringify(exceptions));
+  record('No errors, blocked resources or outside requests', exceptions.length === 0, JSON.stringify([...new Set(exceptions)]));
 
   const failed = results.filter((result) => result.status === 'FAIL');
   console.log(JSON.stringify({

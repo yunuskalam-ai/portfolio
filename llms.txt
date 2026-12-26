@@ -1,0 +1,34 @@
+# Yunus Kalam
+
+> CRM and AI Solution Expert. Turns messy CRM data into something people trust.
+
+## Solutions
+
+- A CRM people believe: Clean records, clear rules, and a source for every number.
+- A process that fits how you sell: Stages, approvals and hand-offs built around your real deals.
+- One view of the pipeline: Sales and marketing figures joined in one dashboard.
+- Assistants that show sources: Answers from your own documents, with the exact passage shown.
+- AI that earns its place: One useful task, tested on your data before you rely on it.
+
+## Skills
+
+- Salesforce: Sales, Service and Marketing Cloud, Apex and Omni-Channel. Certified Administrator and Platform App Builder.
+- HubSpot: Lifecycle and marketing work, run next to Salesforce.
+- Workflows: Approvals, routing and automation that match how a team works.
+- Data quality: Finding duplicates and gaps, then stopping new ones.
+- Microsoft Fabric: Sales and marketing data joined in one place.
+- Power BI: Dashboards built on agreed definitions.
+- Retrieval (RAG): Assistants that answer from documents and cite them, built with Python and Postgres.
+- AI evaluation: Testing an assistant on unseen questions before anyone relies on it.
+
+## Projects
+
+- [Ask Onboarding](https://yunuskalam-ai.github.io/portfolio/ask-onboarding.html): Answers new employees’ questions from company documents and opens the exact passage. If it doesn’t know, it says so and drafts a help-desk ticket. 15 of 16 test questions answered correctly. All 4 unanswerable ones refused.
+- [MetricConvene](https://yunuskalam-ai.github.io/metricconvene/): Brings Meta Ads, Google Ads and Google Analytics 4 together. Each recommendation shows the evidence and the rule behind it. The demo runs on sample data. Salesforce and HubSpot revenue is next.
+- Daraz Salesforce: I led Salesforce implementations across five countries, then the upgrade that aligned Daraz with Lazada’s process after Alibaba bought the company.
+
+## Contact
+
+- Email: yunuskalam@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/yunuskalam/)
+- [GitHub](https://github.com/yunuskalam-ai)
