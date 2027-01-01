@@ -37,6 +37,7 @@ Taken from version 2.2.0. Retake them when the design changes.
 <!-- projects:start -->
 | Project | What it is | Result |
 | --- | --- | --- |
+| [Owntrix](https://yunuskalam-ai.github.io/portfolio/owntrix-site.html) | Private workspace with an encrypted Vault | In private pilot, not yet open for sign-up. The public demo runs on sample data, with a simulated Vault and AI. |
 | [Ask Onboarding](https://yunuskalam-ai.github.io/portfolio/ask-onboarding.html) | AI assistant with sources | 15 of 16 test questions answered correctly. All 4 unanswerable ones refused. |
 | [MetricConvene](https://yunuskalam-ai.github.io/metricconvene/demo/) | Marketing data in one model | The demo runs on sample data. Salesforce and HubSpot revenue is next. |
 | Daraz Salesforce | One CRM, five countries | Sales, Service and Marketing Cloud. |
