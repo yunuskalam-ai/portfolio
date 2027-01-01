@@ -231,7 +231,7 @@ try {
     await settle(120);
   }
   const motion = (value) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
-  const openProjects = () => evaluate("[...document.querySelectorAll('.project')].filter((p) => !p.querySelector('.body').hidden).map((p) => p.id).join()");
+  const openProjects = () => evaluate("[...document.querySelectorAll('.project')].filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id).join()");
 
   const viewports = [
     { width: 1440, height: 900, label: 'desktop' },
@@ -345,11 +345,70 @@ try {
 
   // Projects.
   const other = projects.find((p) => p.id !== projects.at(-1).id && p.id !== 'daraz-salesforce').id;
-  await evaluate("document.querySelectorAll('.row[aria-expanded=true]').forEach((r) => r.click())");
-  await click(`#${other} .row`);
+  await click(`#pick-${other}`);
   const second = await openProjects();
-  await click(`#${other} .row`);
-  record('Projects open one at a time and close again', second === other && (await openProjects()) === '', second);
+  await key('ArrowDown', 40);
+  const third = await openProjects();
+  const next = projects[(projects.findIndex((p) => p.id === other) + 1) % projects.length].id;
+  record('Projects show one at a time, by click and by arrow key', second === other && third === next && (await evaluate('document.activeElement.id')) === 'pick-' + next, `${second} / ${third}`);
+
+  // The parts visitors can try.
+  const lives = Object.entries(content.live).filter(([id]) => projects.some((p) => p.id === id));
+  for (const [id, live] of lives) {
+    await click('#pick-' + id);
+    await settle(700);
+    const box = `#${id} .live`;
+    if (live.type === 'encrypt') {
+      const first = await text(`${box} .cipher`);
+      await click(`${box} textarea`);
+      await cdp('Input.insertText', { text: 'plain words' });
+      await settle();
+      const then = await text(`${box} .cipher`);
+      record(`${id}: typing changes the encrypted text, which never shows the note`, first.length > 150 && then.length > 150 && first !== then && !then.includes('plain'), then.slice(0, 40));
+    }
+    if (live.type === 'ask') {
+      await click(`${box} .choice:last-child`);
+      const last = live.items.at(-1);
+      record(`${id}: picking a question shows its answer and passage`, (await text(`${box} .reply.on .big`)) === last.answer && (await text(`${box} .reply.on mark`)) === last.passage.find((t) => t[0] === '*').slice(1));
+    }
+    if (live.type === 'verdict') {
+      const seen = [];
+      for (const cost of [5, 14, 15, 20, 26, 27, 40, 41, 60]) {
+        await evaluate(`(() => { const d = ${$(box + ' input')}; d.value = ${cost}; d.dispatchEvent(new Event('input')); })()`);
+        seen.push(await text(`${box} .reply.on mark`));
+      }
+      record(`${id}: the verdict follows the rules at every limit`, seen.join() === 'Scale,Scale,Keep,Keep,Keep,Fix,Fix,Cut,Cut', seen.join());
+    }
+    if (live.type === 'rollout') {
+      const before = await text(`${box} .tally`);
+      const count = projects.find((p) => p.id === id).list.length;
+      for (let n = 2; n <= count; n++) await click(`${box} .place:nth-child(${n})`);
+      record(`${id}: pressing every country finishes the rollout`, before !== live.done && (await text(`${box} .tally`)) === live.done, before);
+    }
+  }
+  const spills = [];
+  await motion('reduce');
+  for (const { width, height } of viewports) {
+    await setViewport(width, height);
+    await navigate('/');
+    spills.push(...(await evaluate(`(() => {
+      const bad = [];
+      document.querySelectorAll('.pick').forEach((a) => {
+        a.click();
+        const p = document.querySelector('.project.on');
+        const press = [...p.querySelectorAll('.choice, .place')];
+        for (const b of [null, ...press]) {
+          b?.click();
+          p.querySelectorAll('h3, .live, .live *, .copy, .copy a').forEach((el) => { const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.left < -0.5)) bad.push(innerWidth + ' ' + p.id + ' ' + (el.className || el.tagName)); });
+          if (document.documentElement.scrollWidth > innerWidth) bad.push(innerWidth + ' page ' + p.id);
+        }
+      });
+      return [...new Set(bad)];
+    })()`)));
+  }
+  await motion('no-preference');
+  await setViewport(1440, 900);
+  record('Every project and its demo fit all screen sizes', spills.length === 0, spills.join('; '));
   await navigate('/ask-onboarding.html');
   await click('.case-end a');
   await waitFor(() => evaluate("location.hash === '#metricconvene' && window.siteReady === true"));
@@ -375,7 +434,7 @@ try {
   await settle(900);
   const plain = await evaluate(`(() => {
     const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-    return { unseen: [...document.querySelectorAll('.answer, .fact, .project .body')].filter((e) => !seen(e)).length, projects: document.querySelectorAll('.project').length, slider: seen(document.querySelector('#clean')) };
+    return { unseen: [...document.querySelectorAll('.answer, .fact, .project, .reply')].filter((e) => !seen(e)).length, projects: document.querySelectorAll('.project').length, slider: seen(document.querySelector('#clean')) };
   })()`);
   await cdp('Emulation.setScriptExecutionDisabled', { value: false });
   record('Without JavaScript all content is visible', plain.unseen === 0 && plain.projects === projects.length && !plain.slider, JSON.stringify(plain));

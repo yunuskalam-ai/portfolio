@@ -23,10 +23,11 @@ Every field is optional. Without `portfolio.json`, the site uses the repo's name
 | --- | --- | --- |
 | `name` | Project title | 40 characters |
 | `kind` | Beside the title | 48 |
+| `claim` | Finishes the headline after the name, such as "locks what's private." | 48 |
 | `summary` | Main text, the map, search data | 260 |
 | `result` | Under the main text | 160 |
 | `image`, `imageAlt` | Screenshot, and its description | PNG, JPEG or WebP up to 1.5 MB; 200 |
-| `demo` | "Try it" link | must start with `https://` |
+| `demo` | "Open full demo" link | must start with `https://` |
 | `website` | "Product page" link | must start with `https://` |
 | `codeLabel` | Replaces "View code", for example when only a demo's code is public | 24 |
 | `skills` | Joins the project to the map | names already in `content.json` |
@@ -36,6 +37,19 @@ Every field is optional. Without `portfolio.json`, the site uses the repo's name
 ## Text that belongs to the site
 
 Solutions, skills, the sentence choices and the three original projects are in `content.json`. To list a new skill, add it there first. Saving that file on `main` rebuilds the site.
+
+## Give a project something to try
+
+Without a demo, a project shows its screenshot. To add one, edit `live` in `content.json`, using the project's id. There are four kinds to reuse:
+
+| `type` | The visitor |
+| --- | --- |
+| `encrypt` | Types a note and sees it encrypted |
+| `ask` | Picks a question and sees the answer and its source passage |
+| `verdict` | Drags a number and sees which rule applies |
+| `rollout` | Presses each item in the project's `list` until all are live |
+
+Use only real rules, answers and passages from the project, and say in `note` what is saved or simulated.
 
 ## If something is wrong
 

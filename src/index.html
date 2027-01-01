@@ -74,9 +74,17 @@
       </section>
 
       <section class="block" id="projects">
-        <h2>Projects</h2>
+        <div class="heading">
+          <h2>Projects you can try</h2>
+          <p class="quiet js-only">Pick one, then play with it.</p>
+        </div>
         <div class="projects">
+          <nav class="index" aria-label="Projects">
+{{projectIndex}}
+          </nav>
+          <div class="stage-set">
 {{projects}}
+          </div>
         </div>
       </section>
     </main>

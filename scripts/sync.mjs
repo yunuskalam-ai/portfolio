@@ -72,8 +72,8 @@ async function details(repo, pinned) {
     name: text(o, 'name', 40) || (pinned ? undefined : repo.name.replace(/[-_]+/g, ' ').replace(/^./, (x) => x.toUpperCase())),
     kind: text(o, 'kind', 48) || (pinned ? undefined : repo.language ? `${repo.language} project` : 'GitHub project'),
     summary: text(o, 'summary', 260) || (pinned ? undefined : text(repo, 'description', 260)),
-    result: text(o, 'result', 160), skills, solution, caseStudy,
-    links: pinned ? undefined : [caseStudy && { label: 'Read the case study', url: id + '.html' }, demo && { label: 'Try it', url: demo }, website && { label: 'Product page', url: website }, { label: codeLabel, url: repo.html_url }].filter(Boolean)
+    claim: text(o, 'claim', 48), result: text(o, 'result', 160), skills, solution, caseStudy,
+    links: pinned ? undefined : [caseStudy && { label: 'Read the case study', url: id + '.html' }, demo && { label: 'Open full demo', url: demo }, website && { label: 'Product page', url: website }, { label: codeLabel, url: repo.html_url }].filter(Boolean)
   };
   if (!pinned && !p.summary) throw new Error('add a description to the repo, or a "summary" to portfolio.json');
   if (o.image) {

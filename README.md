@@ -3,7 +3,7 @@
 [![Update projects](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml/badge.svg)](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml)
 
 **Live site:** https://yunuskalam-ai.github.io/portfolio/  
-**Version:** 2.4.0, 1 January 2027 ([changelog](CHANGELOG.md))
+**Version:** 2.5.0, 2 January 2027 ([changelog](CHANGELOG.md))
 
 An interactive portfolio that shows what I can solve for a team, and the projects that prove it. It is plain HTML, CSS and JavaScript, with no framework, packages, tracking or outside requests.
 
@@ -12,7 +12,7 @@ An interactive portfolio that shows what I can solve for a team, and the project
 1. **Clean up the mess.** Drag the slider and 16 messy CRM records become one clear sentence. Left alone, it cleans itself after three seconds.
 2. **Make the sentence yours.** Change the yellow words to match your CRM and your problem. The answer, map, open project and email change with them.
 3. **Follow the map.** Lines join solutions, skills and projects.
-4. **Open a project.** Each one opens in place, and longer stories have a case study.
+4. **Try a project.** Type a note and see it encrypted, question an assistant, or drag a cost and watch the verdict change. Longer stories have a case study.
 
 It works by mouse, touch and keyboard, from 320 px wide. All text is in the HTML, so search engines, AI assistants and visitors without JavaScript get everything. Visitors who prefer reduced motion start on the clean sentence.
 
@@ -22,15 +22,15 @@ It works by mouse, touch and keyboard, from 320 px wide. All text is in the HTML
 | --- | --- |
 | ![Messy CRM records scattered above a slider](docs/screenshots/opening.webp) | ![The sentence “We run on Salesforce, but people don’t trust the data”, with an answer below it](docs/screenshots/sentence.webp) |
 
-| Map of solutions, skills and projects | A project, opened in place |
+| Map of solutions, skills and projects | A project you can try |
 | --- | --- |
-| ![Lines joining “Assistants that show sources” to three skills and three projects](docs/screenshots/map.webp) | ![Owntrix, with its status, links and a screenshot](docs/screenshots/projects.webp) |
+| ![Lines joining “Assistants that show sources” to three skills and three projects](docs/screenshots/map.webp) | ![MetricConvene giving the verdict “Cut” for a $42 cost per lead](docs/screenshots/projects.webp) |
 
 **On a phone**
 
 ![Three phone screens: the messy records, the clear sentence, and a tapped skill with its explanation](docs/screenshots/phone.webp)
 
-Taken from version 2.4.0. Retake them when the design changes.
+Taken from version 2.5.0. Retake them when the design changes.
 
 ## Projects
 

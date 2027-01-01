@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.5.0 — 2027-01-02
+
+### Changed
+
+- Projects are now things to try: encrypt a note, question an assistant, judge a campaign or roll out a CRM. They replace the list of names and screenshots.
+- Projects can be picked by mouse, touch or arrow keys.
+
+### Added
+
+- `live` demos in `content.json`, and a `claim` field in `portfolio.json`.
+
 ## v2.4.0 — 2027-01-01
 
 ### Added
