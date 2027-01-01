@@ -91,5 +91,75 @@
       "updated": "2027-01-01"
     }
   ],
-  "overrides": {}
+  "overrides": {
+    "metricconvene": {
+      "skills": [
+        "Data quality",
+        "Privacy and security"
+      ],
+      "caseStudy": {
+        "sections": [
+          {
+            "heading": "The problem",
+            "text": [
+              "Each ad platform counts leads, clicks and spend in its own way. A team that uses several has to compare numbers that don’t mean the same thing.",
+              "MetricConvene puts them in one model, so a lead, a click and a dollar mean the same everywhere. Analysts get every detail, and executives get the answer at a glance."
+            ]
+          },
+          {
+            "heading": "From raw data to a decision",
+            "steps": [
+              "Connect. An admin links each platform with read-only access.",
+              "Normalise. History and daily changes load into one model. Only base figures are stored, and money is converted day by day.",
+              "Analyse. Rules look for waste, room to grow and tired ads.",
+              "Act. The team accepts or dismisses each suggestion. When one is marked as done, its outcome is measured."
+            ]
+          },
+          {
+            "heading": "Numbers people can check",
+            "text": [
+              "Ratios are always worked out from totals, never by averaging averages. A missing value stays empty and is never shown as zero.",
+              "Every recommendation shows its evidence, its rule and its source. For example, a campaign is marked “Cut” when its cost per lead is more than twice the target over 14 days."
+            ]
+          },
+          {
+            "heading": "Where AI fits, and where it stops",
+            "text": [
+              "Fixed rules make the recommendations, not AI. A model on the company’s own server only writes the short explanation. If its numbers don’t match the evidence, the explanation isn’t shown.",
+              "No marketing data goes to an outside AI service."
+            ]
+          },
+          {
+            "heading": "Try it without signing up",
+            "text": [
+              "The public demo has the product’s main pages. Sign in as an owner, analyst or viewer to see what each role gets.",
+              "It runs in the browser on sample data, and nothing is sent or saved. The full product runs on a company’s own servers, and its code isn’t in the public repo."
+            ]
+          },
+          {
+            "heading": "What’s next",
+            "text": [
+              "CRM revenue from Salesforce and HubSpot. That will show cost per customer from closed deals, instead of each platform’s own estimate."
+            ]
+          }
+        ],
+        "results": [
+          {
+            "value": "4",
+            "label": "platforms connected: Meta Ads, Google Ads, Google Analytics 4 and Search Console"
+          },
+          {
+            "value": "31",
+            "label": "browser tests passed, on desktop and phone"
+          },
+          {
+            "value": "21",
+            "label": "unit tests passed"
+          }
+        ],
+        "resultsNote": "Tests cover the public site and demo, run on 10 December 2026. They don’t measure a customer’s ad results."
+      },
+      "updated": "2027-01-01"
+    }
+  }
 }
