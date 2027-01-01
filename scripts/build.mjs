@@ -50,6 +50,29 @@ const picture = (p) => {
   const crop = p.imageCrop === 'wide' ? ' wide' : height > width ? ' tall' : '';
   return `<img class="shot${crop}" src="${p.image}"${set} width="${width}" height="${height}" alt="${esc(p.imageAlt || p.name + ' screenshot')}" loading="lazy" decoding="async">`;
 };
+// The part of a project that visitors can try. Everything is readable without JavaScript.
+const demo = (p, d) => {
+  const inner = {
+    encrypt: () => `<label class="ask" for="${p.id}-note">${esc(d.label)}</label>
+                <textarea id="${p.id}-note" class="big" rows="2" maxlength="90" autocomplete="off" spellcheck="false">${esc(d.sample)}</textarea>
+                <p class="ask">${esc(d.stored)}</p>
+                <p class="cipher" aria-hidden="true">Encrypted text appears here.</p>`,
+    ask: () => `<p class="ask" id="${p.id}-ask">${esc(d.label)}</p>
+                <div class="choices" role="group" aria-labelledby="${p.id}-ask">${d.items.map((x, n) => `<button type="button" class="choice" aria-pressed="${n === 0}">${esc(x.question)}</button>`).join('')}</div>
+                <div class="replies" aria-live="polite">${d.items.map((x, n) => `<div class="reply${n ? '' : ' on'}"><p class="big">${esc(x.answer)}</p><p class="ask">${esc(x.source)}</p><ul>${x.passage.map((t) => (t[0] === '*' ? `<li><mark>${esc(t.slice(1))}</mark></li>` : `<li>${esc(t)}</li>`)).join('')}</ul></div>`).join('')}</div>`,
+    verdict: () => `<div class="replies" aria-live="polite">${d.rules.map((x, n) => `<div class="reply${n ? '' : ' on'}" data-over="${x.over}"><p class="huge"><mark>${esc(x.verdict)}</mark></p><p class="big">${esc(x.why)}</p><p>${esc(x.plan)} <span class="ask">${esc(x.rule)}</span></p></div>`).join('')}</div>
+                <div class="dial"><label for="${p.id}-cost">${esc(d.label)}</label><output for="${p.id}-cost">$${d.start}</output></div>
+                <input id="${p.id}-cost" type="range" min="${d.min}" max="${d.max}" step="1" value="${d.start}" autocomplete="off">`,
+    rollout: () => `<p class="ask" id="${p.id}-ask">${esc(d.label)}</p>
+                <div class="places" role="group" aria-labelledby="${p.id}-ask">${p.list.map((x, n) => `<button type="button" class="place" aria-pressed="${n === 0}"><span>${esc(x)}</span></button>`).join('')}</div>
+                <p class="big tally" aria-live="polite" data-start="${esc(d.start)}" data-done="${esc(d.done)}">${esc(d.done)}</p>`
+  }[d.type];
+  if (!inner) throw new Error(`Unknown demo type "${d.type}" for ${p.id}`);
+  return `              <div class="live" data-live="${d.type}">
+                ${inner()}
+                <p class="fine">${esc(d.note)}</p>
+              </div>`;
+};
 const column = (key, title, rows) => `        <div class="col col-${key}">
           <h3>${title}</h3>
           <ul>
@@ -85,15 +108,19 @@ ${s.steps.map((step, i) => `            <li><span>${['First', 'Then', 'Last'][i]
     column('c', 'Projects', mapped.map((p) => [p.name, [], ` data-project="${p.id}"`]))
   ].join('\n'),
   facts: facts.map(([col, label, text], n) => `        <p class="fact${n ? '' : ' on'}" data-col="${col}"><strong>${esc(label)}</strong><span>${text}</span></p>`).join('\n'),
-  projects: projects.map((p) => `        <article class="project" id="${p.id}">
-          <h3><button type="button" class="row" aria-expanded="true" aria-controls="${p.id}-body"><span class="rowname">${esc(p.name)}</span><span class="kind">${esc(p.kind)}</span></button></h3>
-          <div class="body" id="${p.id}-body">
-            <div class="copy">
-              <p>${esc(p.summary)}</p>
-${p.result ? `              <p class="quiet">${esc(p.result)}</p>\n` : ''}${p.links?.length ? `              <p class="links">${p.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</p>\n` : ''}            </div>
-            ${picture(p)}
-          </div>
-        </article>`).join('\n'),
+  projectIndex: projects.map((p) => `            <a class="pick" href="#${p.id}"><span class="pickname">${esc(p.name)}</span><span class="kind">${esc(p.kind)}</span></a>`).join('\n'),
+  projects: projects.map((p) => {
+    const live = c.live?.[p.id], claim = live?.claim || p.claim;
+    const links = (p.links || []).map((l, n) => `<a${n ? '' : ' class="solid"'} href="${esc(l.url)}">${esc(l.label)}</a>`).join('');
+    return `            <article class="project" id="${p.id}">
+              <h3>${esc(p.name)}${claim ? ' ' + esc(claim) : ''}</h3>
+${live ? demo(p, live) : p.image || p.list ? `              <div class="still">${picture(p)}</div>` : ''}
+              <div class="copy">
+                <p>${esc(p.summary)}</p>
+                <div>${p.result ? `<p class="quiet">${esc(p.result)}</p>` : ''}${links ? `<p class="links">${links}</p>` : ''}</div>
+              </div>
+            </article>`;
+  }).join('\n'),
   jsonld: ld({
     '@context': 'https://schema.org',
     '@graph': [

@@ -1,6 +1,7 @@
 {
   "name": "Lead Router",
   "kind": "Lead scoring for sales teams",
+  "claim": "sends each lead to the right person.",
   "summary": "Scores new leads and sends each one to the right person, with the reason shown.",
   "result": "One measured result, or what the demo covers.",
   "image": "docs/screenshot.png",

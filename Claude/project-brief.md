@@ -15,7 +15,7 @@ The site shows what Yunus Kalam, CRM and AI Solution Expert, can solve for a tea
 1. Messy records clean up into one sentence as the visitor drags.
 2. Changing the yellow words in the sentence changes the answer, map, open project and email.
 3. The map joins solutions, skills and projects.
-4. Projects open in place. Longer stories get a case study page.
+4. Projects are things to try, not pictures to look at. The visitor picks one on the left and plays with it in the dark panel. Longer stories get a case study page.
 
 Keep these parts connected. A new section must earn its place by helping a visitor see a solution or its proof.
 
@@ -29,6 +29,7 @@ Keep these parts connected. A new section must earn its place by helping a visit
 | Lines | `#CDD4D1`, one pixel |
 | Type | Funnel Display for headings, Funnel Sans at 18 px for text, Geist Mono for the messy records only |
 | Shapes | Square corners, no cards, no shadows, no gradients |
+| Dark panel | `#101312`, only for the part of a project visitors can try |
 | Motion | Only the opening moves by itself, and not for visitors who prefer reduced motion |
 
 Add a project filter only at six or more projects.

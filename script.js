@@ -98,13 +98,74 @@
   });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.slot')) closeMenus(); });
 
-  // ---- Projects: one open at a time ----
-  const projects = $$('.project');
+  // ---- Projects: pick one, try it ----
+  const projects = $$('.project'), picks = $$('.pick');
   const projectOf = (id) => projects.findIndex((p) => p.id === id);
+  $('.index').setAttribute('role', 'tablist');
+  picks.forEach((a, n) => {
+    a.setAttribute('role', 'tab'); a.id = 'pick-' + projects[n].id; a.setAttribute('aria-controls', projects[n].id);
+    projects[n].setAttribute('role', 'tabpanel'); projects[n].setAttribute('aria-labelledby', a.id);
+  });
   function openProject(n) {
-    projects.forEach((p, i) => { $('.body', p).hidden = i !== n; $('.row', p).setAttribute('aria-expanded', String(i === n)); });
+    projects.forEach((p, i) => p.classList.toggle('on', i === n));
+    picks.forEach((a, i) => { a.setAttribute('aria-selected', String(i === n)); a.tabIndex = i === n ? 0 : -1; });
+    const strip = $('.index'), a = picks[n];
+    if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
   }
-  projects.forEach((p, n) => $('.row', p).addEventListener('click', () => openProject($('.body', p).hidden ? n : -1)));
+  picks.forEach((a, n) => {
+    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openProject(n); });
+    a.addEventListener('keydown', (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      const to = step ? (n + step + picks.length) % picks.length : e.key === 'Home' ? 0 : e.key === 'End' ? picks.length - 1 : e.key === ' ' ? n : -1;
+      if (to < 0) return;
+      e.preventDefault(); openProject(to); picks[to].focus();
+    });
+  });
+  $$('.fact a').forEach((a) => a.addEventListener('click', () => openProject(projectOf(a.hash.slice(1)))));
+
+  const show = (list, n) => list.forEach((el, i) => el.classList.toggle('on', i === n));
+  const demos = {
+    // Real AES-GCM encryption with a key that never leaves this page.
+    async encrypt(box) {
+      const note = $('textarea', box), out = $('.cipher', box);
+      if (!window.crypto?.subtle) return;
+      const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      let turn = 0;
+      const seal = async () => {
+        const mine = ++turn, plain = new Uint8Array(150);
+        new TextEncoder().encodeInto(note.value, plain);
+        const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: crypto.getRandomValues(new Uint8Array(12)) }, key, plain);
+        if (mine === turn) out.textContent = btoa(String.fromCharCode(...new Uint8Array(sealed)));
+      };
+      note.addEventListener('input', seal);
+      await seal();
+    },
+    ask(box) {
+      const choices = $$('.choice', box), replies = $$('.reply', box);
+      choices.forEach((b, n) => b.addEventListener('click', () => { choices.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n))); show(replies, n); }));
+    },
+    verdict(box) {
+      const dial = $('input', box), out = $('output', box), rules = $$('.reply', box);
+      const judge = () => {
+        out.textContent = '$' + dial.value;
+        dial.setAttribute('aria-valuetext', `$${dial.value} per lead`);
+        const n = rules.findIndex((r) => Number(dial.value) > Number(r.dataset.over));
+        if (!rules[n].classList.contains('on')) show(rules, n);
+      };
+      dial.addEventListener('input', judge);
+      judge();
+    },
+    rollout(box) {
+      const places = $$('.place', box), tally = $('.tally', box);
+      const count = () => {
+        const live = places.filter((b) => b.getAttribute('aria-pressed') === 'true').length;
+        tally.textContent = live === places.length ? tally.dataset.done : `${tally.dataset.start} ${live} of ${places.length} countries.`;
+      };
+      places.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); count(); }));
+      count();
+    }
+  };
+  $$('.live').forEach((box) => demos[box.dataset.live](box));
   const fromHash = () => {
     const n = projects.findIndex((p) => '#' + p.id === location.hash);
     if (n >= 0) { openProject(n); projects[n].scrollIntoView(); }

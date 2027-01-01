@@ -178,7 +178,7 @@
       ],
       "links": [
         {
-          "label": "Try it",
+          "label": "Open full demo",
           "url": "https://yunuskalam-ai.github.io/metricconvene/demo/"
         },
         {
@@ -212,5 +212,100 @@
         "Myanmar"
       ]
     }
-  ]
+  ],
+  "live": {
+    "owntrix-site": {
+      "claim": "locks what’s private.",
+      "type": "encrypt",
+      "label": "Type a private note",
+      "sample": "The spare key is under the blue pot.",
+      "stored": "What a server would get",
+      "note": "This page really encrypts your words in your browser, then throws the key away. Nothing is sent. It shows the idea, and isn’t Owntrix’s own code."
+    },
+    "ask-onboarding": {
+      "claim": "shows where it read it.",
+      "type": "ask",
+      "label": "Ask it something",
+      "items": [
+        {
+          "question": "Can I deploy on a Friday?",
+          "answer": "No, deploys are not allowed on Fridays.",
+          "source": "Engineering: Deployment and Releases",
+          "passage": [
+            "Production deploys are allowed Monday to Thursday, 10:00 to 16:00 UK time.",
+            "*No deploys on Fridays, weekends or UK bank holidays.",
+            "A hotfix for a SEV1 or SEV2 incident can be deployed at any time with approval from the on-call engineering manager."
+          ]
+        },
+        {
+          "question": "When does carried-over leave end?",
+          "answer": "On 31 March. After that, it’s lost.",
+          "source": "PTO and Leave Policy",
+          "passage": [
+            "You can carry over up to 5 unused days into the next year.",
+            "*Carried-over days must be used by 31 March, or they are lost.",
+            "Unused days beyond 5 cannot be paid out, except when you leave the company."
+          ]
+        },
+        {
+          "question": "Is there a gym membership?",
+          "answer": "I couldn’t find this in the company documents.",
+          "source": "So it drafts a help-desk ticket",
+          "passage": [
+            "*Employee Inquiry: Gym Membership Availability",
+            "Is there a gym membership available for employees?"
+          ]
+        }
+      ],
+      "note": "Saved answers from the demo’s sample documents, for an invented company."
+    },
+    "metricconvene": {
+      "claim": "explains every verdict.",
+      "type": "verdict",
+      "label": "Drag the cost per lead",
+      "target": 20,
+      "min": 5,
+      "max": 60,
+      "start": 42,
+      "rules": [
+        {
+          "over": 40,
+          "verdict": "Cut",
+          "why": "More than twice the target.",
+          "plan": "Pause the weakest ad sets, or move this budget to campaigns under target.",
+          "rule": "Rule L1"
+        },
+        {
+          "over": 26,
+          "verdict": "Fix",
+          "why": "Drifting above the target.",
+          "plan": "Check audience overlap and tired ads before cutting budget.",
+          "rule": "Rule L2"
+        },
+        {
+          "over": 14,
+          "verdict": "Keep",
+          "why": "Close to the target.",
+          "plan": "No rule applies, so it recommends nothing.",
+          "rule": "No rule"
+        },
+        {
+          "over": 0,
+          "verdict": "Scale",
+          "why": "Well under the target.",
+          "plan": "Raise the daily budget by up to 20%, and review again in 7 days.",
+          "rule": "Rule W1"
+        }
+      ],
+      "note": "The demo’s real rules, for a campaign with a $20 target and at least 40 leads in 14 days."
+    },
+    "daraz-salesforce": {
+      "claim": "covered five countries.",
+      "type": "rollout",
+      "label": "Roll it out, one country at a time",
+      "start": "Salesforce is live in",
+      "done": "All five are live. Next came the upgrade that matched Lazada’s process.",
+      "note": "I led all five rollouts."
+    }
+  }
 }
