@@ -29,8 +29,13 @@ main:focus{outline:0}
 .skip:focus{top:16px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px;padding:20px 0}
 .top nav{display:flex;gap:28px}
-.name{font:600 21px/1.2 var(--display);text-decoration:none}
-.name,.tap,.links a{min-height:44px;display:inline-flex;align-items:center}
+/* The name: one yellow strip behind both initials. Pointing at it leaves YK; the link keeps its size, so nothing jumps. */
+.name{font:600 27px/28px var(--display);letter-spacing:-.02em;text-decoration:none;background:linear-gradient(var(--mark),var(--mark)) left/26px 100% no-repeat}
+.name span{display:flex}
+.name b{width:26px;padding-right:2px;text-align:right;font-weight:inherit}
+.name i{font-style:normal;transition:clip-path .35s cubic-bezier(.2,.7,.2,1);clip-path:inset(0 -2px)}
+@media (hover:hover){.name:hover i{clip-path:inset(0 100% 0 0)}}
+.tap,.links a{min-height:44px;display:inline-flex;align-items:center}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(18px,2vw,28px)}
 .links .solid{min-height:54px;padding:0 28px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none}
 .links .solid:hover{background:#333A38}

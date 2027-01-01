@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yunus Kalam">
   <rect width="64" height="64" fill="#FFE45C"/>
-  <path d="M10 17l10 16 10-16M20 33v15M38 17v31M54 17L39 34M43 30l12 18" fill="none" stroke="#101312" stroke-width="5.5"/>
+  <path d="M15.37 46V35.62L5.1 18H11.7L18.33 29.69H18.47L25.14 18H31.5L21.23 35.55V46ZM32.96 46V18H38.82V29.42H38.96L50.99 18H58.19L45.96 29.5L58.44 46H51.47L41.81 33.12L38.82 35.51V46Z" fill="#101312"/>
 </svg>

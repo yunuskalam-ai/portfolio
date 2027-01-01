@@ -112,6 +112,8 @@ const browserProcess = spawn(browser, [
   '--headless=new',
   ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
   '--disable-gpu',
+  // Servers have no mouse, so say there is one; otherwise hover styles never apply.
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
   '--no-first-run',
   '--no-default-browser-check',
   `--remote-debugging-port=${debugPort}`,
@@ -395,6 +397,17 @@ try {
   await settle(900);
   record('On a phone the chosen project is in view, at load and after the screen changes size', turned && (await inStrip()), `after resize: ${turned}`);
   await setViewport(1440, 900);
+  await navigate('/');
+  await settle();
+
+  const mark = () => evaluate(`(() => { const a = document.querySelector('.name'), r = a.getBoundingClientRect(), i = a.querySelector('i'); return { says: a.textContent.trim(), label: a.getAttribute('aria-label'), w: Math.round(r.width), h: Math.round(r.height), x: r.x + r.width - 8, y: r.y + 14, clip: getComputedStyle(i).clipPath }; })()`);
+  const resting = await mark();
+  await mouse('mouseMoved', resting.x, resting.y, { button: 'none' });
+  await settle(600);
+  const folded = await mark();
+  await mouse('mouseMoved', 700, 400, { button: 'none' });
+  await settle(600);
+  record('The name folds to YK when pointed at, without moving anything, and opens again', resting.says === 'Yunus Kalam' && resting.label === resting.says && resting.h >= 44 && folded.w === resting.w && /100%/.test(folded.clip) && !/100%/.test(resting.clip) && (await mark()).clip === resting.clip, JSON.stringify({ resting, folded }));
 
   const spills = [];
   await motion('reduce');

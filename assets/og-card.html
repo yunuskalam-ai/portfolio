@@ -6,12 +6,14 @@
   <style>
     @font-face{font-family:"Funnel Display";src:url(../fonts/funnel-display.woff2);font-weight:300 800}
     @font-face{font-family:"Funnel Sans";src:url(../fonts/funnel-sans.woff2);font-weight:300 800}
-    body{width:1200px;height:630px;margin:0;padding:64px 72px;box-sizing:border-box;background:#FAFBFA;color:#101312;display:flex;flex-direction:column;justify-content:space-between;font:400 30px/1.4 "Funnel Sans"}
-    b{font:600 34px/1.2 "Funnel Display"}
+    body{width:1200px;height:630px;margin:0;padding:56px 72px;box-sizing:border-box;background:#FAFBFA;color:#101312;display:flex;flex-direction:column;justify-content:space-between;font:400 30px/1.4 "Funnel Sans"}
+    .name{align-self:flex-start;font:600 62px/64px "Funnel Display";letter-spacing:-.02em;background:linear-gradient(#FFE45C,#FFE45C) left/60px 100% no-repeat}
+    .name div{display:flex}
+    .name b{width:60px;padding-right:4px;box-sizing:border-box;text-align:right;font-weight:600}
     p{margin:0;font:500 82px/1.32 "Funnel Display";letter-spacing:-.03em}
     mark{color:inherit;padding:0 .14em;background:linear-gradient(#FFE45C,#FFE45C) left center/100% calc(100% - .18em) no-repeat;display:inline-block;white-space:nowrap}
     span{color:#59625E}
   </style>
 </head>
-<body><b>Yunus Kalam</b><p>We run on <mark>Salesforce</mark>, but<br><mark>people don’t trust the data.</mark></p><span>CRM and AI solutions</span></body>
+<body><div class="name"><div><b>Y</b>unus</div><div><b>K</b>alam</div></div><p>We run on <mark>Salesforce</mark>, but<br><mark>people don’t trust the data.</mark></p><span>CRM and AI solutions</span></body>
 </html>

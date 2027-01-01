@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.6.0 — 2027-01-02
+
+### Changed
+
+- The name is now a logo: “Yunus” over “Kalam”, with one yellow strip behind the initials. Pointing at it leaves YK.
+- New browser icon, home-screen icons and social preview to match.
+
 ## v2.5.1 — 2027-01-02
 
 ### Fixed

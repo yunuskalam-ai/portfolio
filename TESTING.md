@@ -1,6 +1,6 @@
 # Testing
 
-Last run: 2027-01-02, headless Google Chrome, **61 of 61 checks passed**. The number grows as projects are added.
+Last run: 2027-01-02, headless Google Chrome, **62 of 62 checks passed**. The number grows as projects are added.
 
 Also on 2027-01-02, by hand-run scripts that are not in this repository: 16 of 16 checks in WebKitGTK, which uses the same engine family as Safari; an axe-core WCAG 2.2 AA audit of every page and demo, with no issues; and HTML validation, with no errors.
 
