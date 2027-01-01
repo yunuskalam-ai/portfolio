@@ -1,7 +1,7 @@
 {
   "owner": "yunuskalam-ai",
   "site": "https://yunuskalam-ai.github.io/portfolio/",
-  "updated": "2026-12-26",
+  "updated": "2027-01-01",
   "tools": [
     {
       "name": "Salesforce",
@@ -81,7 +81,8 @@
       ],
       "skills": [
         "Retrieval (RAG)",
-        "AI evaluation"
+        "AI evaluation",
+        "Privacy and security"
       ],
       "project": "ask-onboarding"
     },
@@ -133,6 +134,10 @@
     {
       "name": "AI evaluation",
       "text": "Testing an assistant on unseen questions before anyone relies on it."
+    },
+    {
+      "name": "Privacy and security",
+      "text": "Encryption in the browser, passkey sign-in, workspaces kept apart, and AI that stays off until someone turns it on."
     }
   ],
   "projects": [

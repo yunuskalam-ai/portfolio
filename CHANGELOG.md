@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.0 — 2027-01-01
+
+### Added
+
+- Privacy and security as a skill, joined to Owntrix and to assistants that show sources.
+
 ## v2.2.0 — 2027-01-01
 
 ### Added

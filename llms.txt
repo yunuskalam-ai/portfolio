@@ -20,6 +20,7 @@
 - Power BI: Dashboards built on agreed definitions.
 - Retrieval (RAG): Assistants that answer from documents and cite them, built with Python and Postgres.
 - AI evaluation: Testing an assistant on unseen questions before anyone relies on it.
+- Privacy and security: Encryption in the browser, passkey sign-in, workspaces kept apart, and AI that stays off until someone turns it on.
 
 ## Projects
 
