@@ -1,4 +1,5 @@
 # Adds and refreshes projects from GitHub, then updates the live site.
+# "prepare" reads and tests but cannot write. "publish" writes but runs no project code.
 name: Update projects
 
 on:
@@ -7,23 +8,28 @@ on:
   workflow_dispatch: # the "Run workflow" button
   push:
     branches: [main]
-    paths: [content.json, src/**, scripts/build.mjs, scripts/sync.mjs, .github/workflows/update-projects.yml]
+    paths: [content.json, src/**, scripts/build.mjs, scripts/sync.mjs, scripts/lib.mjs, .github/workflows/update-projects.yml]
 
-permissions:
-  contents: write
-  pages: write
+permissions: {}
 
 concurrency: update-projects
 
 jobs:
-  update:
+  prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      base: ${{ steps.changes.outputs.base }}
+      found: ${{ steps.changes.outputs.found }}
+      problems: ${{ steps.changes.outputs.problems }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -35,18 +41,53 @@ jobs:
       - name: Build the pages
         run: node scripts/build.mjs
 
-      - name: Check for changes
+      - name: Look for changes
         id: changes
         run: |
           git add -A
-          if git diff --cached --quiet; then echo "found=no" >> "$GITHUB_OUTPUT"; else echo "found=yes" >> "$GITHUB_OUTPUT"; fi
+          git diff --cached --binary > "$RUNNER_TEMP/update.patch"
+          end="end-$(openssl rand -hex 8)"
+          {
+            echo "base=$(git rev-parse HEAD)"
+            if [ -s "$RUNNER_TEMP/update.patch" ]; then echo "found=yes"; else echo "found=no"; fi
+            echo "problems<<$end"; cat sync-problems.log; echo "$end"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Test in a real browser
-        if: steps.changes.outputs.found == 'yes'
         run: node scripts/e2e.mjs
 
-      - name: Save and publish
+      - name: Hand the tested change to the publish job
         if: steps.changes.outputs.found == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update
+          path: ${{ runner.temp }}/update.patch
+          retention-days: 3
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.found == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.base }} # if main has moved since, the push below is refused
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: update
+          path: ${{ runner.temp }}
+
+      - name: Allow generated files only
+        run: |
+          git apply --index --binary "$RUNNER_TEMP/update.patch"
+          git diff --cached --stat
+          bash scripts/generated-only.sh
+
+      - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,11 +98,28 @@ jobs:
           # A push made by a workflow does not start a Pages build, so ask for one.
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
 
-      # Fails last, after good changes are live, so GitHub emails the owner.
-      - name: Report projects that need fixing
+  # Says plainly what happened. Fails if a project needs fixing, so GitHub emails the owner.
+  report:
+    needs: [prepare, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Report
+        env:
+          PREPARED: ${{ needs.prepare.result }}
+          PUBLISHED: ${{ needs.publish.result }}
+          PROBLEMS: ${{ needs.prepare.outputs.problems }}
         run: |
-          if [ -s sync-problems.log ]; then
-            { echo "### Projects that need fixing"; sed 's/^/- /' sync-problems.log; } >> "$GITHUB_STEP_SUMMARY"
-            cat sync-problems.log
-            exit 1
-          fi
+          if [ "$PREPARED" != success ]; then says="Nothing was published, because reading, building or testing failed. The live site is unchanged."
+          elif [ "$PUBLISHED" = success ]; then says="Published. All tests passed."
+          elif [ "$PUBLISHED" = skipped ]; then says="Nothing new to publish. All tests passed."
+          else says="Publishing failed after the tests passed. Check whether the commit reached main."; fi
+          {
+            echo "$says"
+            if [ -n "$PROBLEMS" ]; then
+              echo; echo "### Projects that need fixing"; echo "Each keeps its last working version on the site."; echo
+              printf '%s\n' "$PROBLEMS" | sed '/^$/d; s/^/- /'
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -z "$PROBLEMS" ]

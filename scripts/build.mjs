@@ -86,8 +86,11 @@ const facts = [
   ...mapped.map((p) => ['c', p.name, `${esc(p.summary)} <a href="#${p.id}">See the project</a>`])
 ];
 
+const mailTool0 = c.tools[0].inEmail || c.tools[0].name;
 const parts = {
   tool0: esc(c.tools[0].name),
+  mailTool0: esc(mailTool0),
+  mailBody: encodeURIComponent(`Hi Yunus, we run on ${mailTool0}, but ${c.solutions[0].problem}. Can we talk?`),
   pain0: esc(c.solutions[0].problem),
   toolMenu: options(c.tools.map((t) => [t.name, ` data-mail="${esc(t.inEmail || t.name)}" data-note="${esc(t.note)}"`])),
   painMenu: options(c.solutions.map((s) => [s.problem])),
