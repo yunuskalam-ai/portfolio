@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.4.0 — 2027-01-01
+
+### Added
+
+- MetricConvene case study, read from its own repository, and a link to its product page.
+
 ## v2.3.0 — 2027-01-01
 
 ### Added

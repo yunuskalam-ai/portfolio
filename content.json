@@ -178,11 +178,15 @@
       ],
       "links": [
         {
-          "label": "Try the demo",
+          "label": "Try it",
           "url": "https://yunuskalam-ai.github.io/metricconvene/demo/"
         },
         {
-          "label": "View code",
+          "label": "Product page",
+          "url": "https://yunuskalam-ai.github.io/metricconvene/"
+        },
+        {
+          "label": "View demo code",
           "url": "https://github.com/yunuskalam-ai/metricconvene"
         }
       ],
