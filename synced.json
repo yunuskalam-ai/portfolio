@@ -9,6 +9,7 @@
       "summary": "One place for notes, tasks and meetings, with Personal and Work kept apart. Private notes and files are encrypted in the browser before they are saved, and AI answers come with numbered sources.",
       "result": "In private pilot, not yet open for sign-up. The public demo runs on sample data, with a simulated Vault and AI.",
       "skills": [
+        "Privacy and security",
         "Retrieval (RAG)",
         "Workflows"
       ],
