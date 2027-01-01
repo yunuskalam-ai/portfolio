@@ -112,14 +112,14 @@ ${s.steps.map((step, i) => `            <li><span>${['First', 'Then', 'Last'][i]
   projects: projects.map((p) => {
     const live = c.live?.[p.id], claim = live?.claim || p.claim;
     const links = (p.links || []).map((l, n) => `<a${n ? '' : ' class="solid"'} href="${esc(l.url)}">${esc(l.label)}</a>`).join('');
-    return `            <article class="project" id="${p.id}">
+    return `            <section class="project" id="${p.id}">
               <h3>${esc(p.name)}${claim ? ' ' + esc(claim) : ''}</h3>
 ${live ? demo(p, live) : p.image || p.list ? `              <div class="still">${picture(p)}</div>` : ''}
               <div class="copy">
                 <p>${esc(p.summary)}</p>
                 <div>${p.result ? `<p class="quiet">${esc(p.result)}</p>` : ''}${links ? `<p class="links">${links}</p>` : ''}</div>
               </div>
-            </article>`;
+            </section>`;
   }).join('\n'),
   jsonld: ld({
     '@context': 'https://schema.org',
