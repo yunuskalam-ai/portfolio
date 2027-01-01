@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.2.0 — 2027-01-01
+
+### Added
+
+- Owntrix, with a case study, read from its own repository.
+- Optional `website` and `codeLabel` fields in `portfolio.json`.
+
+### Fixed
+
+- The guide now gives the times the daily update really runs.
+
 ## v2.1.0 — 2026-12-26
 
 ### Added

@@ -3,7 +3,7 @@
 [![Update projects](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml/badge.svg)](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml)
 
 **Live site:** https://yunuskalam-ai.github.io/portfolio/  
-**Version:** 2.1.0, 26 December 2026 ([changelog](CHANGELOG.md))
+**Version:** 2.2.0, 1 January 2027 ([changelog](CHANGELOG.md))
 
 An interactive portfolio that shows what I can solve for a team, and the projects that prove it. It is plain HTML, CSS and JavaScript, with no framework, packages, tracking or outside requests.
 
@@ -24,13 +24,13 @@ It works by mouse, touch and keyboard, from 320 px wide. All text is in the HTML
 
 | Map of solutions, skills and projects | A project, opened in place |
 | --- | --- |
-| ![Lines joining “Assistants that show sources” to two skills and the Ask Onboarding project](docs/screenshots/map.webp) | ![Ask Onboarding, with its result, links and a screenshot](docs/screenshots/projects.webp) |
+| ![Lines joining “Assistants that show sources” to two skills and the Ask Onboarding project](docs/screenshots/map.webp) | ![Owntrix, with its status, links and a screenshot](docs/screenshots/projects.webp) |
 
 **On a phone**
 
 ![Three phone screens: the messy records, the clear sentence, and a tapped skill with its explanation](docs/screenshots/phone.webp)
 
-Taken from version 2.1.0. Retake them when the design changes.
+Taken from version 2.2.0. Retake them when the design changes.
 
 ## Projects
 

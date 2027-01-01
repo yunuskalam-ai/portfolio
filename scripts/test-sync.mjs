@@ -28,7 +28,7 @@ const update = async () => { const s = await run('sync.mjs'); assert.equal(s.cod
 
 const full = {
   name: 'Lead <Router>', kind: 'Lead scoring for sales teams', summary: 'Scores new leads and sends each one to the right person.', result: 'Tested on 200 sample leads.',
-  image: 'docs/shot.png', imageAlt: 'The routing screen', demo: 'https://example.com/demo', skills: ['data quality', 'HubSpot', 'Telepathy'], solution: 'One view of the pipeline',
+  image: 'docs/shot.png', imageAlt: 'The routing screen', demo: 'https://example.com/demo', website: 'https://example.com/', codeLabel: 'View demo code', skills: ['data quality', 'HubSpot', 'Telepathy'], solution: 'One view of the pipeline',
   caseStudy: { sections: [{ heading: 'The problem', text: ['Leads waited.'] }, { heading: 'How it works', steps: ['Score.', 'Send.'] }], results: [{ value: '200', label: 'sample leads' }] }
 };
 try {
@@ -40,6 +40,7 @@ try {
   assert.match(page, /Lead &lt;Router&gt;/); assert.doesNotMatch(page, /<Router>/);
   assert.ok(page.indexOf('id="plain-tool"') < page.indexOf('id="lead-router"') && page.indexOf('id="lead-router"') < page.indexOf('id="ask-onboarding"'), 'newest first');
   assert.match(page, /A plain description\./);
+  assert.match(page, /href="https:\/\/example\.com\/">Product page<\/a><a href="[^"]+lead-router">View demo code</);
   for (const hidden of ['secret', 'copied', 'not-marked']) assert.ok(!page.includes(hidden), hidden + ' must stay off the site');
   assert.match(page, /A newer result\./);
   assert.match(page, /data-proof="lead-router"/);

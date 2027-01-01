@@ -3,7 +3,7 @@ name: Update projects
 
 on:
   schedule:
-    - cron: "17 2 * * *" # every day, 07:17 in Karachi
+    - cron: "17 2 * * *" # once a day; GitHub often starts it several hours late
   workflow_dispatch: # the "Run workflow" button
   push:
     branches: [main]

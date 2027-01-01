@@ -1,6 +1,6 @@
 # Adding and updating projects
 
-The site checks GitHub every day at about 07:17 Karachi time. To update it sooner, open **Actions → Update projects → Run workflow**.
+The site checks GitHub once a day. GitHub decides the exact time: the first runs started between 13:45 and 14:50 Karachi time. To update it sooner, open **Actions → Update projects → Run workflow**.
 
 ## Add a project
 
@@ -26,6 +26,8 @@ Every field is optional. Without `portfolio.json`, the site uses the repo's name
 | `result` | Under the main text | 160 |
 | `image`, `imageAlt` | Screenshot, and its description | PNG, JPEG or WebP up to 1.5 MB; 200 |
 | `demo` | "Try it" link | must start with `https://` |
+| `website` | "Product page" link | must start with `https://` |
+| `codeLabel` | Replaces "View code", for example when only a demo's code is public | 24 |
 | `skills` | Joins the project to the map | names already in `content.json` |
 | `solution` | Opens this project first for that solution | a solution title from `content.json` |
 | `caseStudy` | Its own page, linked from the project | see the example |

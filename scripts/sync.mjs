@@ -64,6 +64,8 @@ async function details(repo, pinned) {
   const id = pinned?.id || repo.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const caseStudy = id === 'ask-onboarding' ? undefined : study(o.caseStudy); // that page is written by hand
   const demo = web(o.demo || (pinned ? '' : repo.homepage), 'demo');
+  const website = web(o.website, 'website');
+  const codeLabel = text(o, 'codeLabel', 24) || 'View code';
   const solution = text(o, 'solution', 80);
   if (solution && !content.solutions.some((s) => s.title.toLowerCase() === solution.toLowerCase())) throw new Error(`"solution" must be one of: ${content.solutions.map((s) => s.title).join(', ')}`);
   const p = {
@@ -71,7 +73,7 @@ async function details(repo, pinned) {
     kind: text(o, 'kind', 48) || (pinned ? undefined : repo.language ? `${repo.language} project` : 'GitHub project'),
     summary: text(o, 'summary', 260) || (pinned ? undefined : text(repo, 'description', 260)),
     result: text(o, 'result', 160), skills, solution, caseStudy,
-    links: pinned ? undefined : [caseStudy && { label: 'Read the case study', url: id + '.html' }, demo && { label: 'Try it', url: demo }, { label: 'View code', url: repo.html_url }].filter(Boolean)
+    links: pinned ? undefined : [caseStudy && { label: 'Read the case study', url: id + '.html' }, demo && { label: 'Try it', url: demo }, website && { label: 'Product page', url: website }, { label: codeLabel, url: repo.html_url }].filter(Boolean)
   };
   if (!pinned && !p.summary) throw new Error('add a description to the repo, or a "summary" to portfolio.json');
   if (o.image) {
