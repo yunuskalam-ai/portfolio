@@ -44,7 +44,7 @@ Add a project filter only at six or more projects.
 
 ## Projects
 
-Public repos with the topic `portfolio` are added every day, using the `portfolio.json` in each repo. Follow [docs/ADDING-PROJECTS.md](../docs/ADDING-PROJECTS.md). Do not add GitHub projects to the pages by hand, and never name or describe a private repo.
+Public repos with a `portfolio.json` file or the topic `portfolio` are added every day. Follow [docs/ADDING-PROJECTS.md](../docs/ADDING-PROJECTS.md). Do not add GitHub projects to the pages by hand, and never name or describe a private repo.
 
 ## Files
 

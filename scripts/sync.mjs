@@ -1,5 +1,5 @@
-// Finds this account's public repos with the topic "portfolio", reads the optional
-// portfolio.json in each, and writes synced.json plus any screenshots.
+// Finds this account's public repos that have a portfolio.json file or the topic
+// "portfolio", reads the details in each, and writes synced.json plus any screenshots.
 // Private repos, forks and archived repos are never used.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -104,7 +104,8 @@ const after = { projects: [], overrides: {} }, images = new Map();
 
 for (const repo of usable) {
   const pinned = pins[repo.name];
-  if (!pinned && !repo.topics?.includes('portfolio')) continue;
+  // Opt in with the topic or with a portfolio.json file.
+  if (!pinned && !repo.topics?.includes('portfolio') && !(await get(`/repos/${content.owner}/${repo.name}/contents/portfolio.json`, true))) continue;
   const old = pinned ? before.overrides[repo.name] : before.projects.find((p) => p.repo === repo.name);
   let next;
   try {

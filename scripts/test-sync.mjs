@@ -32,14 +32,15 @@ const full = {
   caseStudy: { sections: [{ heading: 'The problem', text: ['Leads waited.'] }, { heading: 'How it works', steps: ['Score.', 'Send.'] }], results: [{ value: '200', label: 'sample leads' }] }
 };
 try {
-  repos = [repo('lead-router'), repo('plain-tool', { created_at: '2027-02-01T00:00:00Z' }), repo('secret', { private: true }), repo('copied', { fork: true }), repo('not-marked', { topics: [] }), repo('ask-onboarding', { topics: [] }), repo('metricconvene', { topics: [] })];
-  files = { 'lead-router:portfolio.json': JSON.stringify(full), 'lead-router:docs/shot.png': shot, 'ask-onboarding:portfolio.json': JSON.stringify({ result: 'A newer result.' }), 'metricconvene:portfolio.json': JSON.stringify({ caseStudy: full.caseStudy }) };
+  repos = [repo('lead-router'), repo('plain-tool', { created_at: '2027-02-01T00:00:00Z' }), repo('secret', { private: true }), repo('copied', { fork: true }), repo('not-marked', { topics: [] }), repo('file-only', { topics: [], created_at: '2026-12-30T00:00:00Z' }), repo('ask-onboarding', { topics: [] }), repo('metricconvene', { topics: [] })];
+  files = { 'secret:portfolio.json': '{}', 'file-only:portfolio.json': JSON.stringify({ name: 'File only' }), 'lead-router:portfolio.json': JSON.stringify(full), 'lead-router:docs/shot.png': shot, 'ask-onboarding:portfolio.json': JSON.stringify({ result: 'A newer result.' }), 'metricconvene:portfolio.json': JSON.stringify({ caseStudy: full.caseStudy }) };
   const out = await update();
   let page = read('index.html');
   assert.match(out, /skill "Telepathy" is not on the site/);
   assert.match(page, /Lead &lt;Router&gt;/); assert.doesNotMatch(page, /<Router>/);
   assert.ok(page.indexOf('id="plain-tool"') < page.indexOf('id="lead-router"') && page.indexOf('id="lead-router"') < page.indexOf('id="ask-onboarding"'), 'newest first');
   assert.match(page, /A plain description\./);
+  assert.match(page, /id="file-only"/);
   assert.match(page, /href="https:\/\/example\.com\/">Product page<\/a><a href="[^"]+lead-router">View demo code</);
   for (const hidden of ['secret', 'copied', 'not-marked']) assert.ok(!page.includes(hidden), hidden + ' must stay off the site');
   assert.match(page, /A newer result\./);

@@ -5,6 +5,7 @@
 ### Added
 
 - Owntrix, with a case study, read from its own repository.
+- A `portfolio.json` file is enough to add a project; the topic is now optional.
 - Optional `website` and `codeLabel` fields in `portfolio.json`.
 
 ### Fixed

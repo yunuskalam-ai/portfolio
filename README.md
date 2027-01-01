@@ -42,7 +42,7 @@ Taken from version 2.2.0. Retake them when the design changes.
 | Daraz Salesforce | One CRM, five countries | Sales, Service and Marketing Cloud. |
 <!-- projects:end -->
 
-This list and the site update themselves. Every day, a GitHub Action finds my public repos with the topic `portfolio`, reads the `portfolio.json` in each, rebuilds the pages, tests them in Chrome and publishes any change. See [Adding and updating projects](docs/ADDING-PROJECTS.md).
+This list and the site update themselves. Every day, a GitHub Action finds my public repos that have a `portfolio.json` file or the topic `portfolio`, reads their details, rebuilds the pages, tests them in Chrome and publishes any change. See [Adding and updating projects](docs/ADDING-PROJECTS.md).
 
 ## Run it yourself
 

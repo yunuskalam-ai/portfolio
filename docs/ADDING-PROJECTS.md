@@ -5,10 +5,11 @@ The site checks GitHub once a day. GitHub decides the exact time: the first runs
 ## Add a project
 
 1. Make the repo public.
-2. On the repo's page, press the gear beside **About**. Add a one-sentence description and the topic `portfolio`.
-3. For more than a basic entry, copy [`portfolio.example.json`](portfolio.example.json) into the top folder of that repo as `portfolio.json` and fill it in.
+2. Copy [`portfolio.example.json`](portfolio.example.json) into the top folder of that repo as `portfolio.json` and fill it in.
 
-Newest projects appear first. Remove the topic to take a project off the site. Private repos, forks and archived repos are never shown.
+For a quick basic entry without the file, press the gear beside **About** on the repo's page, then add a one-sentence description and the topic `portfolio`.
+
+Newest projects appear first. To take a project off the site, delete its `portfolio.json` and remove the topic if it has one. Private repos, forks and archived repos are never shown.
 
 ## Update a project
 
