@@ -109,8 +109,12 @@
   function openProject(n) {
     projects.forEach((p, i) => p.classList.toggle('on', i === n));
     picks.forEach((a, i) => { a.setAttribute('aria-selected', String(i === n)); a.tabIndex = i === n ? 0 : -1; });
-    const strip = $('.index'), a = picks[n];
-    if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
+    showPick(calm.matches ? 'auto' : 'smooth');
+  }
+  // On phones the names are a strip that swipes; keep the chosen one in view.
+  function showPick(behavior) {
+    const strip = $('.index'), a = picks.find((p) => p.getAttribute('aria-selected') === 'true');
+    if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.offsetLeft - 20, behavior });
   }
   picks.forEach((a, n) => {
     a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openProject(n); });
@@ -226,7 +230,7 @@
   $('.map').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(...(held || ['a', picked.pain])); });
 
   // ---- Start ----
-  const layout = () => { measure(); paint(); drawWires(); };
+  const layout = () => { measure(); paint(); drawWires(); showPick('auto'); };
   write();
   openProject(projectOf(answers[0].dataset.proof));
   pick('a', 0);

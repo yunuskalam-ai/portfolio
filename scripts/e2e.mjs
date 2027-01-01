@@ -386,6 +386,16 @@ try {
       record(`${id}: pressing every country finishes the rollout`, before !== live.done && (await text(`${box} .tally`)) === live.done, before);
     }
   }
+  const inStrip = () => evaluate(`(() => { const r = document.querySelector('.pick[aria-selected=true] .pickname').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`);
+  await click('#pick-' + projects.at(-1).id);
+  await setViewport(390, 844);
+  await settle(500);
+  const turned = await inStrip();
+  await navigate('/');
+  await settle(900);
+  record('On a phone the chosen project is in view, at load and after the screen changes size', turned && (await inStrip()), `after resize: ${turned}`);
+  await setViewport(1440, 900);
+
   const spills = [];
   await motion('reduce');
   for (const { width, height } of viewports) {

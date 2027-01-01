@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.5.1 — 2027-01-02
+
+### Fixed
+
+- On phones, the chosen project's name could be out of view in the strip of names.
+
 ## v2.5.0 — 2027-01-02
 
 ### Changed

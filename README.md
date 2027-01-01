@@ -3,7 +3,7 @@
 [![Update projects](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml/badge.svg)](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml)
 
 **Live site:** https://yunuskalam-ai.github.io/portfolio/  
-**Version:** 2.5.0, 2 January 2027 ([changelog](CHANGELOG.md))
+**Version:** 2.5.1, 2 January 2027 ([changelog](CHANGELOG.md))
 
 An interactive portfolio that shows what I can solve for a team, and the projects that prove it. It is plain HTML, CSS and JavaScript, with no framework, packages, tracking or outside requests.
 
