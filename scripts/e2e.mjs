@@ -442,6 +442,40 @@ try {
   }
   record('“See the project” can be reached from every project in the map, by mouse and keyboard', unreached.length === 0, unreached.join('; '));
 
+  // Opening a link in a new tab must leave this one alone.
+  const strayed = [];
+  const tabs = async () => (await cdp('Target.getTargets')).targetInfos.filter((t) => t.type === 'page');
+  const aim = linked[0], stay = projects.findLast((p) => p.id !== aim.id); // a project without skills is not in the map
+  for (const width of [1440, 1024]) {
+    await setViewport(width, 900);
+    await navigate('/');
+    await click('#pick-' + stay.id);
+    await centre('.explore');
+    const at = (sel) => evaluate(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    const from = await at('.col-c li:nth-child(1) .node');
+    await mouse('mouseMoved', from.x, from.y, { button: 'none' });
+    await settle(400);
+    for (const what of ['.fact.on a', '#pick-' + aim.id]) {
+      if (what[0] === '#') await centre(what);
+      const to = await at(what), before = (await tabs()).map((t) => t.targetId);
+      await mouse('mouseMoved', to.x, to.y, { button: 'none' });
+      await mouse('mousePressed', to.x, to.y, { modifiers: 2 });
+      await mouse('mouseReleased', to.x, to.y, { modifiers: 2 });
+      await settle(900);
+      const opened = (await tabs()).filter((t) => !before.includes(t.targetId));
+      if (opened.length !== 1 || !opened[0].url.endsWith('#' + aim.id)) strayed.push(`${width} ${what} opened ${opened.map((t) => t.url)}`);
+      if (!(await agrees(stay.id))) strayed.push(`${width} ${what} changed this tab: ${await state()}`);
+      for (const t of opened) await cdp('Target.closeTarget', { targetId: t.targetId });
+    }
+    // Cmd on a Mac, Shift for a new window, Alt to download: only our own handler is under test, so the browser's part is stopped.
+    for (const held of ['metaKey', 'shiftKey', 'altKey']) for (const what of ['.fact a[href="#' + aim.id + '"]', '#pick-' + aim.id]) {
+      await evaluate(`(() => { addEventListener('click', (e) => e.preventDefault(), { once: true }); document.querySelector('${what}').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ${held}: true })); })()`);
+      if (!(await agrees(stay.id))) strayed.push(`${width} ${held} ${what}: ${await state()}`);
+    }
+  }
+  await setViewport(1440, 900);
+  record('Opening a project in a new tab leaves this tab as it was', strayed.length === 0, strayed.join('; '));
+
   // The demo encrypts all of the note, in any script.
   const short = [];
   await navigate('/');

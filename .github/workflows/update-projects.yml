@@ -68,7 +68,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.found == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: write
       pages: write
@@ -98,6 +98,9 @@ jobs:
           # A push made by a workflow does not start a Pages build, so ask for one.
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
 
+      - name: Confirm the live site has it
+        run: bash scripts/wait-live.sh
+
   # Says plainly what happened. Fails if a project needs fixing, so GitHub emails the owner.
   report:
     needs: [prepare, publish]
@@ -112,9 +115,9 @@ jobs:
           PROBLEMS: ${{ needs.prepare.outputs.problems }}
         run: |
           if [ "$PREPARED" != success ]; then says="Nothing was published, because reading, building or testing failed. The live site is unchanged."
-          elif [ "$PUBLISHED" = success ]; then says="Published. All tests passed."
+          elif [ "$PUBLISHED" = success ]; then says="Published, and the live site serves the new version. All tests passed."
           elif [ "$PUBLISHED" = skipped ]; then says="Nothing new to publish. All tests passed."
-          else says="Publishing failed after the tests passed. Check whether the commit reached main."; fi
+          else says="The tests passed, but publishing was not confirmed. Open the publish job to see which step stopped."; fi
           {
             echo "$says"
             if [ -n "$PROBLEMS" ]; then

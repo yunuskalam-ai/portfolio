@@ -51,7 +51,7 @@ try {
   assert.match(read('sitemap.xml'), /lead-router\.html/); assert.match(read('llms.txt'), /plain-tool|Plain tool/);
   assert.match(read('README.md'), /\[Lead \\<Router\\>\]\(.*lead-router\.html\) \| Lead scoring/);
   const browser = await run('e2e.mjs');
-  assert.equal(browser.code, 0, 'browser tests with new projects: ' + browser.out.split('\n').filter((l, n, a) => /FAIL/.test(l) || /FAIL/.test(a[n + 1] || '')).join('\n'));
+  assert.equal(browser.code, 0, 'browser tests with new projects: ' + browser.out.split('\n').filter((l, n, a) => /FAIL|Error/.test(l) || /FAIL/.test(a[n + 1] || '')).join('\n'));
 
   const settled = read('synced.json') + page;
   await update();
