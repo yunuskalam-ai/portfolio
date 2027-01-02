@@ -445,7 +445,7 @@ try {
   // Opening a link in a new tab must leave this one alone.
   const strayed = [];
   const tabs = async () => (await cdp('Target.getTargets')).targetInfos.filter((t) => t.type === 'page');
-  const [stay, aim] = [projects.at(-2), projects[0]];
+  const aim = linked[0], stay = projects.findLast((p) => p.id !== aim.id); // a project without skills is not in the map
   for (const width of [1440, 1024]) {
     await setViewport(width, 900);
     await navigate('/');
