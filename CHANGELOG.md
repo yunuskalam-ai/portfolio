@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.7.1 — 2027-01-02
+
+### Fixed
+
+- Opening a project in a new tab or window no longer changes the project shown in the original tab.
+
+### Changed
+
+- The daily update says “Published” only after the live site serves the new version.
+- Hand-made pages are protected from the daily update automatically, without a list to maintain.
+
 ## v2.7.0 — 2027-01-02
 
 ### Fixed

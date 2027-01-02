@@ -117,13 +117,15 @@
     const hash = '#' + projects[n].id;
     if (location.hash !== hash) history[how]({ picked: true }, '', hash);
   }
+  // Ctrl, Cmd, Shift and Alt open the link somewhere else, so this page must not change.
+  const plainClick = (e) => !(e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey);
   // A suggestion leaves a plain address alone, and only corrects one that names another project.
   function suggestProject() {
     const n = projectOf(answers[picked.pain].dataset.proof);
     if (projectOf(location.hash.slice(1)) >= 0) chooseProject(n); else openProject(n);
   }
   picks.forEach((a, n) => {
-    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); chooseProject(n, 'pushState'); });
+    a.addEventListener('click', (e) => { if (!plainClick(e)) return; e.preventDefault(); chooseProject(n, 'pushState'); });
     a.addEventListener('keydown', (e) => {
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       const to = step ? (n + step + picks.length) % picks.length : e.key === 'Home' ? 0 : e.key === 'End' ? picks.length - 1 : e.key === ' ' ? n : -1;
@@ -131,7 +133,7 @@
       e.preventDefault(); chooseProject(to); picks[to].focus();
     });
   });
-  $$('.fact a').forEach((a) => a.addEventListener('click', () => openProject(projectOf(a.hash.slice(1)))));
+  $$('.fact a').forEach((a) => a.addEventListener('click', (e) => { if (plainClick(e)) openProject(projectOf(a.hash.slice(1))); }));
 
   const show = (list, n) => list.forEach((el, i) => el.classList.toggle('on', i === n));
   const demos = {
