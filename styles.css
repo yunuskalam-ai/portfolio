@@ -71,7 +71,7 @@ input[type=range]::-moz-range-thumb{width:48px;height:48px;border:0;border-radiu
 .answer li span{color:var(--quiet)}
 
 /* Map */
-.block{padding-top:var(--gap)}
+.block{padding-top:var(--gap);scroll-margin-top:calc(36px - var(--gap))}
 .block h2{font:500 clamp(32px,3.6vw,50px)/1.08 var(--display);letter-spacing:-.025em}
 .heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 48px;margin-bottom:clamp(28px,3vw,44px)}
 .map{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(40px,.5fr) minmax(0,.95fr) minmax(40px,.5fr) minmax(0,.8fr)}
@@ -89,6 +89,7 @@ input[type=range]::-moz-range-thumb{width:48px;height:48px;border:0;border-radiu
 .fact{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px 72px;font-size:20px;line-height:1.45}
 .fact strong{flex:1 1 320px;font-weight:500}
 .fact span{flex:1.5 1 460px;min-width:0}
+.fact a{white-space:nowrap}
 
 /* Projects: pick one on the left, try it on the right */
 .projects{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:0 clamp(32px,4vw,64px);align-items:start}
@@ -100,7 +101,7 @@ input[type=range]::-moz-range-thumb{width:48px;height:48px;border:0;border-radiu
 .js .pickname{color:var(--dim)}
 .js .pick:hover .pickname{color:var(--ink);background-size:10px 100%}
 .js .pick[aria-selected=true] .pickname{color:var(--ink);background-size:100% 100%}
-.project{scroll-margin-top:28px}
+.projects,.project{scroll-margin-top:28px}
 .project+.project{margin-top:80px}
 .project h3{font:500 clamp(32px,2.95vw,43px)/1.1 var(--display);letter-spacing:-.03em;margin-bottom:clamp(20px,2vw,28px)}
 .copy{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;font-size:19px;line-height:1.5}
@@ -210,11 +211,11 @@ html:not(.js) :is(.choices,.dial,.live input,.cipher){display:none}
   .col{align-self:start}
   .wire{display:none}
   .projects{grid-template-columns:minmax(0,1fr);gap:28px}
-  .js .index{display:flex;gap:26px;border:0;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(20px,5vw,64px));padding:4px clamp(20px,5vw,64px) 4px calc(clamp(20px,5vw,64px) + 10px)}
-  .js .pick{flex:none;border:0;padding:8px 0}
+  /* Every name stays on screen; nothing to swipe. */
+  .js .index{display:flex;flex-wrap:wrap;gap:0 26px;border:0;padding-left:10px}
+  .js .pick{border:0;padding:6px 0}
   .js .pick .kind{display:none}
-  .pickname{font-size:clamp(26px,6.6vw,34px)}
-  .project{scroll-margin-top:96px}
+  .pickname{font-size:clamp(24px,6.2vw,34px)}
   .js .facts{position:sticky;bottom:0;z-index:2;background:var(--bg);padding-bottom:20px}
   .js .fact{display:none}
   .js .fact.on{display:flex}
@@ -222,4 +223,25 @@ html:not(.js) :is(.choices,.dial,.live input,.cipher){display:none}
 @media (max-width:700px){.bits span{font-size:14px}.copy{grid-template-columns:minmax(0,1fr)}.live{min-height:480px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}@view-transition{navigation:none}}
 @media (forced-colors:active){.pick[aria-selected=true] .pickname,.place[aria-pressed=true],.choice[aria-pressed=true]{outline:2px solid Highlight}.node.picked span,.word{outline:2px solid Highlight}.sentence{color:CanvasText}}
-@media print{.cleaner,.bits,.wire{display:none}}
+@media (max-width:360px){.top{gap:0 12px;font-size:16px}.top nav{gap:16px}}
+/* Paper: every project, skill and address, and nothing that needs a click. */
+@media print{
+  .skip,.top nav,.cleaner,.bits,.map,.menu,.js-only,.index,.live,#send,.fact[data-col=c]{display:none!important}
+  .sentence{color:var(--ink)!important}
+  .js .answers{opacity:1}
+  .stage{min-height:0}
+  .write{padding-top:64px}
+  .block{padding-top:56px}
+  .projects{display:block}
+  .js .facts{position:static}
+  .js .fact{display:flex;visibility:visible;opacity:1;grid-area:auto}
+  .js .project{display:block}
+  .project+.project,.js .project+.project{margin-top:36px}
+  .copy{margin-top:0}
+  .links{display:block}
+  .links a,.links .solid{display:block;min-height:0;padding:2px 0;background:none;color:var(--ink)}
+  .links a[href^=http]::after{content:": " attr(href);overflow-wrap:anywhere}
+  .links a[href$=".html"]::after{content:": https://yunuskalam-ai.github.io/portfolio/" attr(href);overflow-wrap:anywhere}
+  h1,h2,h3{break-after:avoid}
+  .project,.answer,.fact,.write,.results dl div,.shot{break-inside:avoid}
+}

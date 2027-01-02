@@ -388,14 +388,111 @@ try {
       record(`${id}: pressing every country finishes the rollout`, before !== live.done && (await text(`${box} .tally`)) === live.done, before);
     }
   }
-  const inStrip = () => evaluate(`(() => { const r = document.querySelector('.pick[aria-selected=true] .pickname').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`);
-  await click('#pick-' + projects.at(-1).id);
-  await setViewport(390, 844);
-  await settle(500);
-  const turned = await inStrip();
+  // A copied address must open the project that was on screen.
+  const state = () => evaluate("JSON.stringify([location.hash, document.querySelector('.pick[aria-selected=true]').id, [...document.querySelectorAll('.project')].filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id).join()])");
+  const agrees = async (id, hash = '#' + id) => (await state()) === JSON.stringify([hash, 'pick-' + id, id]);
+  const shared = [];
   await navigate('/');
-  await settle(900);
-  record('On a phone the chosen project is in view, at load and after the screen changes size', turned && (await inStrip()), `after resize: ${turned}`);
+  const suggested = await proof(0);
+  if (!(await agrees(suggested, ''))) shared.push('fresh page: ' + await state());
+  await click('[data-slot=pain] .word');
+  await click('[data-slot=pain] .opt:nth-child(4)');
+  if (!(await agrees(await proof(3), ''))) shared.push('a suggestion changed a plain address: ' + await state());
+  const trail = [...projects].reverse().map((p) => p.id);
+  for (const id of trail) {
+    await click('#pick-' + id);
+    if (!(await agrees(id))) shared.push('picked ' + id + ': ' + await state());
+    await cdp('Page.reload');
+    await settle(900);
+    if (!(await agrees(id))) shared.push('reloaded ' + id + ': ' + await state());
+  }
+  for (const id of trail.slice(0, -1).reverse()) { await evaluate('history.back()'); await settle(500); if (!(await agrees(id))) shared.push('back to ' + id + ': ' + await state()); }
+  for (const id of trail.slice(1)) { await evaluate('history.forward()'); await settle(500); if (!(await agrees(id))) shared.push('forward to ' + id + ': ' + await state()); }
+  await evaluate(`${$('#pick-' + trail.at(-1))}.focus()`);
+  await key('End', 35);
+  if (!(await agrees(projects.at(-1).id))) shared.push('End key: ' + await state());
+  await navigate('/#' + projects[0].id);
+  await click('[data-slot=pain] .word');
+  await click('[data-slot=pain] .opt:nth-child(4)');
+  if (!(await agrees(await proof(3)))) shared.push('a suggestion left an old address: ' + await state());
+  record('The address always names the open project: pick, reload, Back, Forward and keyboard', shared.length === 0, shared.join('; '));
+
+  // From every project in the map to its link, with no click first.
+  const unreached = [];
+  const linked = projects.filter((p) => p.skills?.length);
+  for (const [n, p] of linked.entries()) {
+    await navigate('/');
+    await centre('.explore');
+    const from = await evaluate(`(() => { const r = document.querySelector('.col-c li:nth-child(${n + 1}) .node').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await mouse('mouseMoved', from.x, from.y, { button: 'none' });
+    await settle(400);
+    const to = await evaluate(`(() => { const r = document.querySelector('.fact.on a')?.getBoundingClientRect(); return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    if (!to) { unreached.push(p.id + ' has no link'); continue; }
+    for (let k = 1; k <= 6; k++) await mouse('mouseMoved', from.x + (to.x - from.x) * k / 6, from.y + (to.y - from.y) * k / 6, { button: 'none' });
+    await settle(400);
+    await mouse('mousePressed', to.x, to.y); await mouse('mouseReleased', to.x, to.y);
+    await settle(500);
+    if (!(await agrees(p.id))) unreached.push(p.id + ' by mouse: ' + await state());
+    await navigate('/');
+    await evaluate(`document.querySelector('.col-c li:nth-child(${n + 1}) .node').focus()`);
+    await key('Enter', 13, { text: '\r' });
+    for (let k = n; k < linked.length; k++) await key('Tab', 9);
+    const on = await evaluate("document.activeElement.closest('.fact') ? document.activeElement.hash : document.activeElement.textContent");
+    if (on !== '#' + p.id) unreached.push(p.id + ' by keyboard: ' + on);
+  }
+  record('“See the project” can be reached from every project in the map, by mouse and keyboard', unreached.length === 0, unreached.join('; '));
+
+  // The demo encrypts all of the note, in any script.
+  const short = [];
+  await navigate('/');
+  for (const [id] of lives.filter(([, l]) => l.type === 'encrypt')) for (const one of ['a', 'ش', '界', '🔒']) {
+    const sizes = await evaluate(`(async () => {
+      const t = document.querySelector('#${id} textarea'), out = document.querySelector('#${id} .cipher');
+      t.value = ${JSON.stringify(one)}.repeat(t.maxLength / ${one.length});
+      t.dispatchEvent(new Event('input'));
+      await new Promise((r) => setTimeout(r, 150));
+      return [new TextEncoder().encode(t.value).length, atob(out.textContent).length - 16];
+    })()`);
+    if (sizes[1] < sizes[0]) short.push(one + ' ' + sizes);
+  }
+  record('The encryption demo uses the whole note in English, Urdu, Chinese and emoji', short.length === 0, short.join('; '));
+
+  await motion('reduce');
+  await navigate('/');
+  await evaluate(`${$('#clean')}.focus()`);
+  const spoken = [];
+  const say = async () => spoken.push(await evaluate(`${$('#clean')}.getAttribute('aria-valuetext')`));
+  await key('Home', 36); await say();
+  await key('ArrowRight', 39); await say();
+  await key('PageUp', 33); await say();
+  await key('End', 35); await say();
+  record('The slider tells screen readers how far it is', spoken.join() === '16 records, 6 duplicates,1% clean,11% clean,1 clear sentence', spoken.join());
+
+  // Paper.
+  const unprinted = [];
+  await cdp('Emulation.setEmulatedMedia', { media: 'print' });
+  for (const p of projects) {
+    await navigate('/#' + p.id);
+    const sheet = await evaluate(`(() => {
+      const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      return { projects: [...document.querySelectorAll('.project h3')].filter(seen).length, links: [...document.querySelectorAll('.copy .links a')].filter((a) => !seen(a)).length, demos: [...document.querySelectorAll('.live')].filter(seen).length, ink: getComputedStyle(document.querySelector('.sentence')).color };
+    })()`);
+    if (sheet.projects !== projects.length || sheet.links || sheet.demos || sheet.ink !== 'rgb(16, 19, 18)') unprinted.push(p.id + JSON.stringify(sheet));
+  }
+  await cdp('Emulation.setEmulatedMedia', { media: '' });
+  await motion('no-preference');
+  record('Printing shows every project, whichever is open', unprinted.length === 0, unprinted.join('; '));
+
+  // Phones: every project name on screen, and a shortcut to them.
+  const hidden = [];
+  for (const width of [320, 390]) {
+    await setViewport(width, 844);
+    await navigate('/');
+    await click('.top a[href="#projects"]');
+    await settle(900);
+    hidden.push(...(await evaluate(`[...document.querySelectorAll('#projects h2, .pickname')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight; }).map((e) => innerWidth + ' ' + e.textContent)`)));
+  }
+  record('On a phone, the Projects link shows every project name at once', hidden.length === 0, hidden.join('; '));
   await setViewport(1440, 900);
   await navigate('/');
   await settle();
@@ -457,9 +554,10 @@ try {
   await settle(900);
   const plain = await evaluate(`(() => {
     const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
-    return { unseen: [...document.querySelectorAll('.answer, .fact, .project, .reply')].filter((e) => !seen(e)).length, projects: document.querySelectorAll('.project').length, slider: seen(document.querySelector('#clean')) };
+    return { unseen: [...document.querySelectorAll('.answer, .fact, .project, .reply')].filter((e) => !seen(e)).length, projects: document.querySelectorAll('.project').length, slider: seen(document.querySelector('#clean')), letter: document.querySelector('.letter').textContent, mail: new URL(document.querySelector('#send').href).searchParams.get('body') };
   })()`);
   await cdp('Emulation.setScriptExecutionDisabled', { value: false });
+  record('Without JavaScript the email still holds the message', plain.mail === plain.letter && plain.mail.length > 40, plain.mail);
   record('Without JavaScript all content is visible', plain.unseen === 0 && plain.projects === projects.length && !plain.slider, JSON.stringify(plain));
 
   // Markup, links and metadata.
@@ -480,7 +578,11 @@ try {
     record(`${page} has clean markup and metadata`, !audit.duplicateIds.length && !audit.nameless && !audit.images && audit.skip && /^https:/.test(audit.canonical) && audit.description <= 160 && audit.json, JSON.stringify(audit));
     const local = await evaluate("[...new Set([...document.querySelectorAll('a[href],link[href],img[src],script[src]')].map((e) => e.href || e.src).filter((u) => u.startsWith(location.origin)))]");
     const broken = [];
-    for (const url of local) if ((await fetch(url)).status !== 200) broken.push(url);
+    for (const url of local) {
+      const reply = await fetch(url), part = new URL(url).hash.slice(1);
+      if (reply.status !== 200) broken.push(url);
+      else if (part && !(await reply.text()).includes(`id="${part}"`)) broken.push(url + ' points at a missing part of the page');
+    }
     record(`${page} has no broken local links`, broken.length === 0, broken.join());
   }
 

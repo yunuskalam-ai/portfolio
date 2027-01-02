@@ -3,7 +3,7 @@
 [![Update projects](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml/badge.svg)](https://github.com/yunuskalam-ai/portfolio/actions/workflows/update-projects.yml)
 
 **Live site:** https://yunuskalam-ai.github.io/portfolio/  
-**Version:** 2.6.0, 2 January 2027 ([changelog](CHANGELOG.md))
+**Version:** 2.7.0, 2 January 2027 ([changelog](CHANGELOG.md))
 
 An interactive portfolio that shows what I can solve for a team, and the projects that prove it. It is plain HTML, CSS and JavaScript, with no framework, packages, tracking or outside requests.
 
@@ -76,6 +76,7 @@ Read [the project brief](Claude/project-brief.md) first. It has the purpose, des
 | Colours, type, layout | `styles.css` |
 | Ask Onboarding case study | `ask-onboarding.html` |
 | Social preview | `assets/og-card.html`, saved as `og-image.png` at 1200 by 630 |
+| Tests on every change | `.github/workflows/check.yml` |
 | Daily update | `.github/workflows/update-projects.yml` and `scripts/sync.mjs` |
 
 Generated, so do not edit by hand: `index.html`, `synced.json`, `sitemap.xml`, `llms.txt`, `CHECKSUMS.txt`, `images/github/`, and the project list above.
@@ -84,7 +85,7 @@ The inline script in `src/index.html` is allowed by a hash in the page's Content
 
 ## Deployment
 
-GitHub Pages serves the root of `main`, so a push to `main` goes live. To move to a custom domain, replace `https://yunuskalam-ai.github.io/portfolio/` in `content.json`, `src/index.html`, `ask-onboarding.html`, `robots.txt` and this file, change `/portfolio/` to `/` in `404.html`, then run the build.
+GitHub Pages serves the root of `main`, so a push to `main` goes live. To move to a custom domain, replace `https://yunuskalam-ai.github.io/portfolio/` in `content.json`, `src/index.html`, `ask-onboarding.html`, `robots.txt`, `styles.css` (print addresses) and this file, change `/portfolio/` to `/` in `404.html`, then run the build.
 
 ## Contact
 

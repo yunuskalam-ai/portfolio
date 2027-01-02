@@ -1,5 +1,24 @@
 # Changelog
 
+## v2.7.0 — 2027-01-02
+
+### Fixed
+
+- The address now names the project on screen, so a copied link opens the right one. Back and Forward work too.
+- “See the project” in the map can be reached by mouse without clicking first, and by keyboard.
+- The encryption demo uses the whole note in every script. Long notes in Urdu, Chinese or emoji were cut short.
+- The opening slider tells screen readers how far it is.
+- Without JavaScript, the email link still holds the message.
+- Printing shows every project with its addresses, instead of only the open one.
+
+### Changed
+
+- A Projects link in the header, and every project name visible at once on phones.
+- “Send this email” is now “Open email draft”, because that is what it does.
+- Every push and pull request is tested by a new read-only `Check` workflow.
+- The daily update tests without permission to write, then publishes generated files only.
+- GitHub Actions are pinned to exact versions, and line endings are the same on every computer.
+
 ## v2.6.0 — 2027-01-02
 
 ### Changed

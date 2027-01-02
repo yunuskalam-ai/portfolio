@@ -42,8 +42,9 @@
     if (status.textContent !== says) {
       status.textContent = says;
       label.textContent = done ? 'Now change the marked words to match yours' : 'Drag to clean this up';
-      slider.setAttribute('aria-valuetext', says);
     }
+    const spoken = says === 'Cleaning' ? `${Math.round(clean)}% clean` : says;
+    if (slider.getAttribute('aria-valuetext') !== spoken) slider.setAttribute('aria-valuetext', spoken);
   };
   const setClean = (v) => { clean = v; slider.value = String(Math.round(v)); paint(); };
   const stopAuto = () => { clearTimeout(wait); cancelAnimationFrame(frame); };
@@ -74,9 +75,9 @@
     });
     $('[data-out=tool]').textContent = mailTool;
     $('[data-out=pain]').textContent = painText;
-    send.href = 'mailto:yunuskalam@gmail.com?subject=' + encodeURIComponent('About our CRM') + '&body=' + encodeURIComponent(`Hi Yunus, we run on ${mailTool}, but ${painText}. Can we talk?`);
+    send.href = 'mailto:yunuskalam@gmail.com?subject=' + encodeURIComponent('About our CRM') + '&body=' + encodeURIComponent($('.letter').textContent);
   };
-  const choosePain = (n) => { picked.pain = n; write(); openProject(projectOf(answers[n].dataset.proof)); };
+  const choosePain = (n) => { picked.pain = n; write(); suggestProject(); };
   slots.forEach((slot) => {
     const word = $('.word', slot), menu = $('.menu', slot);
     word.addEventListener('focus', finish);
@@ -109,20 +110,25 @@
   function openProject(n) {
     projects.forEach((p, i) => p.classList.toggle('on', i === n));
     picks.forEach((a, i) => { a.setAttribute('aria-selected', String(i === n)); a.tabIndex = i === n ? 0 : -1; });
-    showPick(calm.matches ? 'auto' : 'smooth');
   }
-  // On phones the names are a strip that swipes; keep the chosen one in view.
-  function showPick(behavior) {
-    const strip = $('.index'), a = picks.find((p) => p.getAttribute('aria-selected') === 'true');
-    if (a && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: a.offsetLeft - strip.offsetLeft - 20, behavior });
+  // The address names the project a visitor picked, so a copied link opens the same one.
+  function chooseProject(n, how = 'replaceState') {
+    openProject(n);
+    const hash = '#' + projects[n].id;
+    if (location.hash !== hash) history[how]({ picked: true }, '', hash);
+  }
+  // A suggestion leaves a plain address alone, and only corrects one that names another project.
+  function suggestProject() {
+    const n = projectOf(answers[picked.pain].dataset.proof);
+    if (projectOf(location.hash.slice(1)) >= 0) chooseProject(n); else openProject(n);
   }
   picks.forEach((a, n) => {
-    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); openProject(n); });
+    a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); chooseProject(n, 'pushState'); });
     a.addEventListener('keydown', (e) => {
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       const to = step ? (n + step + picks.length) % picks.length : e.key === 'Home' ? 0 : e.key === 'End' ? picks.length - 1 : e.key === ' ' ? n : -1;
       if (to < 0) return;
-      e.preventDefault(); openProject(to); picks[to].focus();
+      e.preventDefault(); chooseProject(to); picks[to].focus();
     });
   });
   $$('.fact a').forEach((a) => a.addEventListener('click', () => openProject(projectOf(a.hash.slice(1)))));
@@ -136,8 +142,10 @@
       const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt']);
       let turn = 0;
       const seal = async () => {
-        const mine = ++turn, plain = new Uint8Array(150);
-        new TextEncoder().encodeInto(note.value, plain);
+        // Padded to blocks of 150 bytes, so the result doesn't give away the exact length.
+        const mine = ++turn, bytes = new TextEncoder().encode(note.value);
+        const plain = new Uint8Array(Math.max(1, Math.ceil(bytes.length / 150)) * 150);
+        plain.set(bytes);
         const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: crypto.getRandomValues(new Uint8Array(12)) }, key, plain);
         if (mine === turn) out.textContent = btoa(String.fromCharCode(...new Uint8Array(sealed)));
       };
@@ -171,10 +179,11 @@
   };
   $$('.live').forEach((box) => demos[box.dataset.live](box));
   const fromHash = () => {
-    const n = projects.findIndex((p) => '#' + p.id === location.hash);
-    if (n >= 0) { openProject(n); projects[n].scrollIntoView(); }
+    const n = projectOf(location.hash.slice(1));
+    if (n >= 0) { openProject(n); if (!history.state?.picked) $('.projects').scrollIntoView(); }
+    else if (!location.hash) suggestProject();
   };
-  addEventListener('hashchange', fromHash);
+  addEventListener('hashchange', fromHash); // also runs on Back and Forward
 
   // ---- Map of solutions, skills and projects ----
   const nodes = Object.fromEntries(['a', 'b', 'c'].map((c) => [c, $$(`.node[data-col=${c}]`)]));
@@ -198,7 +207,8 @@
       });
     }
   };
-  let held = null; // a click holds the choice when the pointer leaves
+  let held = null; // a click or Enter holds the choice, so its link can be reached
+  let dwell;
   function pick(c, i) {
     const lit = { a: new Set(), b: new Set(), c: new Set() };
     lit[c].add(i);
@@ -218,19 +228,21 @@
     BC.forEach(([x, y], n) => lines.b[n].classList.toggle('lit', lit.b.has(x) && lit.c.has(y)));
   }
   for (const c of ['a', 'b', 'c']) nodes[c].forEach((el, n) => {
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(c, n); });
-    el.addEventListener('focus', () => pick(c, n));
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') dwell = setTimeout(pick, 90, c, n); }); // passing over is not pointing
+    el.addEventListener('pointerleave', () => clearTimeout(dwell));
+    el.addEventListener('focus', () => { if (!held) pick(c, n); });
     el.addEventListener('click', () => {
+      clearTimeout(dwell);
       held = [c, n];
       if (c === 'a') { choosePain(n); measure(); paint(); }
-      if (c === 'c') openProject(projectOf(el.dataset.project));
+      if (c === 'c') chooseProject(projectOf(el.dataset.project));
       pick(c, n);
     });
   });
-  $('.map').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pick(...(held || ['a', picked.pain])); });
+  $('.explore').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !$('.facts').contains(document.activeElement)) pick(...(held || ['a', picked.pain])); });
 
   // ---- Start ----
-  const layout = () => { measure(); paint(); drawWires(); showPick('auto'); };
+  const layout = () => { measure(); paint(); drawWires(); };
   write();
   openProject(projectOf(answers[0].dataset.proof));
   pick('a', 0);

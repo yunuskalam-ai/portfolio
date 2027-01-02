@@ -1,0 +1,6 @@
+# One line ending everywhere, so CHECKSUMS.txt is the same on Windows, Mac and Linux.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.woff2 binary
